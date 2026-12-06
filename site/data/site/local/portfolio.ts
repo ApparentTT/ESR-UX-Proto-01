@@ -5,6 +5,8 @@
 import type { FeatureBandAction } from "@/components/sections/blocks/FeatureBand";
 import type { BentoAccordionProps } from "@/components/sections/carousels/BentoAccordion";
 import type { LocalKeyStatsProps } from "@/components/sections/local/LocalKeyStats";
+import type { LocalPropertyCardData } from "@/components/sections/local/LocalPropertyCards";
+import type { CountryMapView } from "@/components/sections/local/CountryToggleMap";
 import type { MapStat } from "@/components/sections/map/types";
 import { PORT_CASE_STUDY_BAND, PORT_INTRO } from "@/data/site/pages/portfolio";
 import { JP, JP_AUM_FOOTNOTE } from "./shared";
@@ -45,17 +47,19 @@ export const JP_PORT_OUR_ASSETS: BentoAccordionProps = {
 export const JP_PORT_STATS: LocalKeyStatsProps = {
   title: "Scale that delivers",
   sub: "A leading platform with the scale, expertise and local presence to create value across Asia-Pacific.",
+  link: { label: "Explore our global portfolio", href: "/portfolio" },
   stats: [
     { value: "US $30.7B", label: "Total assets under management", sup: 1 },
     { value: "14.9m sqm", label: "Gross floor area" },
     { value: "3.5m sqm", label: "Development pipeline" },
+    { value: "100+", label: "In-house experts" },
   ],
   footnotes: [JP_AUM_FOOTNOTE],
 };
 
 /** 1290:29636 */
 export const JP_PORT_FEATURED_HEADING = {
-  title: "Featured properties and developments",
+  title: "Featured properties and Development",
   link: { label: "Explore our properties", href: JP.properties },
 };
 
@@ -66,4 +70,42 @@ export const JP_PORT_CASE_STUDY_BAND: { title: string; body: string; actions: Fe
     { label: "View case study", href: null },
     { label: "Explore our capabilities", href: JP.provenCapability, variant: "secondary" },
   ],
+};
+
+/* ---------------------------------------------------------------------------------------------------------
+ * /jp/portfolio/australia: the local portfolio overview for a market with states (R2_local_PortfolioOverview
+ * 1347:60550; mobile 1347:60551, New Zealand map state 1806:23163), drawn for Australia in the local frame.
+ * Sections the Japan overview shares keep the Japan data, as drawn.
+ * ------------------------------------------------------------------------------------------------------- */
+
+/** I1110:64839 "We span" */
+export const AU_PORT_MAP_STATS: MapStat[] = [
+  { value: "5", label: "States" },
+  { value: "1", label: "Region" },
+  { value: "195", label: "Properties under management" },
+  { value: "A$22.9B", label: "Total assets" },
+];
+
+/** The Australia / New Zealand map (call-outs as drawn on desktop; region rows as drawn on mobile) */
+export const AU_PORT_MAP_VIEWS: CountryMapView[] = [
+  {
+    label: "Australia",
+    src: "/local/australia-map.png",
+    mobileSrc: "/local/australia-map-mobile.png",
+    regions: ["Queensland", "New South Wales", "Victoria", "South Australia", "Western Australia"],
+    regionDetail: "AUM A$X.XB, Development pipeline A$X.XB",
+  },
+  { label: "New Zealand", mobileSrc: "/local/new-zealand-map-mobile.png", regions: ["Auckland"] },
+];
+
+/** "Featured cards" 1110:64875: a carousel of the drawn Australian cards (repeated, as drawn); property pages are inert */
+const AU_CARDS: LocalPropertyCardData[] = [
+  { country: "Australia", status: "Available now", title: "Mascot Logistics Estate", type: "Industrial", size: "8,921,59sqm", href: null },
+  { country: "Australia", status: "Available now", title: "Chullora Corporate Park", type: "Warehouse", size: "941-1,162 sqm", href: null },
+  { country: "Australia", status: "Under development", title: "Birmingham Industry Park", type: "Logistics", size: "5,539-13,850 sqm", href: null },
+];
+export const AU_PORT_FEATURED: { title: string; link: { label: string; href: string | null }; cards: LocalPropertyCardData[] } = {
+  title: "Featured properties and Development",
+  link: { label: "Explore our properties", href: "/properties" },
+  cards: [...AU_CARDS, ...AU_CARDS],
 };

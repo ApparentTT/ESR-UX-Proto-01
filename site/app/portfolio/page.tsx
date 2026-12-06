@@ -19,7 +19,12 @@ export const metadata: Metadata = { title: "Portfolio overview | ESR — website
 /** /portfolio (PORT): R2_Group_PortfolioOverview. Header active item: Our portfolio. */
 export default function PortfolioOverviewPage() {
   return (
-    <PageShell>
+    <PageShell
+      breadcrumb={[
+        { label: "Home", href: "/" },
+        { label: "Our portfolio", href: null },
+      ]}
+    >
       {/* §1 */}
       <PageIntro title={PORT_INTRO.title} body={PORT_INTRO.body} />
       {/* §2 "We span" stats + interactive map */}

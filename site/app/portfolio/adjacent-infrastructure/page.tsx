@@ -28,7 +28,7 @@ export const metadata: Metadata = { title: "Adjacent infrastructure | ESR — we
 /** /portfolio/adjacent-infrastructure: Group_AdjacentInfrastructure (2276:815, mob 2184:24265). */
 export default function AdjacentInfrastructurePage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Adjacent infrastructure", href: null }]}>
       {/* Hero */}
       <PageIntro title={AI_INTRO.title} body={AI_INTRO.body} />
       {/* "Role of Adjacent Infrastructure": image left */}

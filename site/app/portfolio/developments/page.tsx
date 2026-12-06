@@ -32,7 +32,7 @@ export const metadata: Metadata = { title: "Developments | ESR — website proto
 /** /portfolio/developments (DEV): Group_Developments (Figma 1273:74411; mobile 1273:87213). Header active item: Our portfolio. */
 export default function PortfolioDevelopmentsPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Our portfolio", href: "/portfolio" }, { label: "Development", href: null }]}>
       {/* §1 intro + hero CTA back to Portfolio overview (~37px under the button before the process band) */}
       <PageIntro title={DEV_INTRO.title} body={DEV_INTRO.body} pb="sm">
         <Button variant="heroCta" href={DEV_INTRO.cta.href}>

@@ -33,7 +33,7 @@ export const metadata: Metadata = { title: "Developments | ESR Japan — website
 /** /jp/developments: Local_Developments (Primary wireframes 1273:74412, mobile 1273:87214). Local nav: Our portfolio. */
 export default function JapanDevelopmentsPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "Our portfolio", href: "/jp/portfolio" }, { label: "Development", href: null }]}>
       <PageIntro title={JP_DEV_INTRO.title} body={JP_DEV_INTRO.body} pb="sm" />
       {/* "End to end, in house" (the group process steps), drawn on white here */}
       <div className="[&>section]:bg-white">

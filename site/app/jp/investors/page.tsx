@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Invest with ESR in Japan | ESR Japan
  */
 export default function JapanInvestorsPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "Investment management", href: null }]}>
       {/* Hero */}
       <PageIntro title={JP_INV_INTRO.title} body={JP_INV_INTRO.body} />
       {/* "Strategy" image (the hidden text column is not built) */}

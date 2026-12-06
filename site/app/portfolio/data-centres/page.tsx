@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: "Data centres | ESR — website proto
 /** /portfolio/data-centres (DC): Group_DataCentres (1273:93163, mob 1273:93164). Header active item: Our portfolio. */
 export default function PortfolioDataCentresPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Our portfolio", href: "/portfolio" }, { label: "Data centres", href: null }]}>
       {/* §1 text-only intro */}
       <PageIntro title={DC_INTRO.title} body={DC_INTRO.body} />
       {/* §2 overview image 1306 x 500 */}

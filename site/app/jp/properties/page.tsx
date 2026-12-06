@@ -39,7 +39,7 @@ type Props = { searchParams: Promise<{ cards?: string }> };
 export default async function JapanPropertiesPage({ searchParams }: Props) {
   const { cards } = await searchParams;
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "Our portfolio", href: "/jp/portfolio" }, { label: "Properties", href: null }]}>
       {/* Properties (h1) */}
       <PageIntro title={JP_PROP_INTRO.title} body={JP_PROP_INTRO.body} />
       {/* Let us take care of the property management */}

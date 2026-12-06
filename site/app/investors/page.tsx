@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Invest with ESR | ESR — website pr
 /** /investors (INV): Group_InvestWithESR (1289:99831, mob 1289:99832). Header active item: Investment management. */
 export default function InvestorsPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Investment management", href: null }]}>
       {/* §1 */}
       <PageIntro title={INV_INTRO.title} body={INV_INTRO.body} />
       {/* §2 "Strategy" image (the hidden text column is not built) */}

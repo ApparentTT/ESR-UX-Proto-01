@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Properties | ESR — website prototy
 /** /portfolio/properties (PROP): R2_Group_Properties (Figma 1347:69174; mobile 1347:69175). Header active item: Our portfolio. */
 export default function PortfolioPropertiesPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Our portfolio", href: "/portfolio" }, { label: "Properties", href: null }]}>
       {/* §1–2 intro + "Explore our portfolio" (1110:70411): 72px under the body, 72px under the button */}
       <PageIntro title={PROP_INTRO.title} body={PROP_INTRO.body} pb="lg">
         <div className="md:pt-4 lg:pt-10">

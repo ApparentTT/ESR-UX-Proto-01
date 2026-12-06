@@ -8,7 +8,7 @@ import { JOB_ALERTS_OPEN_ROLES } from "@/data/site/pages/job-alerts";
 export const metadata: Metadata = { title: "Stay up to date on vacancies | ESR — website prototype" };
 
 /**
- * /about/careers/job-alerts: StayUpToDate_Vacancies (Wireframes 1590:9435, mobile 1590:78286), reached from
+ * /about/careers/job-alerts: StayUpToDate_Vacancies (Navigation page 1996:33786, mobile 1996:33855), reached from
  * "Stay up to date on vacancies" in the group and local navs. Header active item: About.
  */
 export default function JobAlertsPage() {

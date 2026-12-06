@@ -26,7 +26,7 @@ export default async function JapanFundDetailPage({ params }: Params) {
   const { slug } = await params;
   if (!JP_FUND_PAGES.some((f) => f.slug === slug)) notFound();
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "Investment management", href: "/jp/investors" }, { label: "Funds", href: "/jp/investors#flagship-funds" }, { label: "[Fund name]", href: null }]}>
       <FundDetail />
     </LocalPageShell>
   );

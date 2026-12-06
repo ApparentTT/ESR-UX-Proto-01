@@ -27,7 +27,12 @@ export const metadata: Metadata = { title: "Our portfolio | ESR Japan — websit
 /** /jp/portfolio: Japan portfolio overview (Key wireframes R2_local_PortfolioOverview-Japan 1347:60557; mobile 1347:60556). */
 export default function JapanPortfolioPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell
+      breadcrumb={[
+        { label: "Home", href: "/jp" },
+        { label: "Our portfolio", href: null },
+      ]}
+    >
       {/* Portfolio overview (h1) */}
       <PageIntro title={JP_PORT_INTRO.title} body={JP_PORT_INTRO.body} />
       {/* We span + Japan map */}

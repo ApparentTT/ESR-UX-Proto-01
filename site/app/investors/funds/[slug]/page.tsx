@@ -26,7 +26,7 @@ export default async function FundDetailPage({ params }: Params) {
   const { slug } = await params;
   if (!FUND_PAGES.some((f) => f.slug === slug)) notFound();
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Investment management", href: "/investors" }, { label: "Funds", href: "/investors#flagship-funds" }, { label: "[Fund name]", href: null }]}>
       <FundDetail />
     </PageShell>
   );
