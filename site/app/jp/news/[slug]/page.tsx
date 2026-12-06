@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /**
  * /jp/news/[slug]: local News and insights detail, Figma Primary wireframes section "News and insights detail page"
- * (1508:33350). Press releases and news: "News detail_local" 1508:34788 (1440) / 1519:37576 (390). Thought
+ * (1508:33350). Press releases and news: "News detail_local" 1604:9768 (1440) / 1604:9770 (390). Thought
  * leadership and case studies: "News detail_local" 1508:35676 (1440) / 1519:37809 (390), with the media mosaic.
  * The frames are drawn for Australia and New Zealand; the drawn article itself is at
  * /jp/news/esr-appoints-reini-otter-as-ceo-of-australia-and-new-zealand-business. Local nav: News and insights.

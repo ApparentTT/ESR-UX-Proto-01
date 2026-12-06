@@ -10,7 +10,7 @@ import type { Office, OfficeRegionId } from "@/components/sections/forms/OfficeL
 import type { ContactEnquiryFormProps } from "@/components/sections/forms/ContactEnquiryForm";
 import type { ContactPersonBandProps } from "@/components/sections/forms/ContactPersonBand";
 import type { ContactCtaBandProps } from "@/components/sections/forms/ContactCtaBand";
-import { CONTACT_ENQUIRY_SUCCESS } from "@/components/sections/forms/formPresets";
+import { CONTACT_ENQUIRY_SUCCESS, OPT_IN_COPY } from "@/components/sections/forms/formPresets";
 
 /* ------------------------------------------------------------------ §2 Enquiry routes */
 
@@ -52,11 +52,13 @@ export const ENQUIRY_ROUTES: EnquiryRoute[] = [
 export const CONTACT_ENQUIRY_FORM: ContactEnquiryFormProps = {
   title: "Send us a message",
   body: "Pick the type of enquiry and we will send it to the right team. We aim to come back to you within two business days.",
-  // Options are not drawn: they mirror the five route titles (contact.md open question 2).
-  enquiryTypes: ["General enquiry", "Leasing", "Investor relations", "Media", "Careers"],
-  optIn: "Keep me updated on ESR news and property availability",
+  // Forms Journey 10 (2261:1422): enquiry type options from its annotation, fields and required marks as drawn
+  enquiryTypes: ["General", "Property", "Developments", "Data centres", "Adjacent infrastructure", "Investing with ESR", "Media", "Careers"],
+  fields: ["enquiryType", "name", "email", "mobile", "company", "message"],
+  required: ["enquiryType", "firstName", "lastName", "email", "message"],
+  optIn: OPT_IN_COPY,
+  prefs: [{ scope: "group", topic: "news" }],
   submitLabel: "Submit",
-  // Success card from Figma "Enquiry form — states" (drawn on the investor enquiry; "our team" here)
   success: CONTACT_ENQUIRY_SUCCESS,
 };
 

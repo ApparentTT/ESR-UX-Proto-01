@@ -7,9 +7,9 @@ import { SplitBlock } from "@/components/sections/blocks/SplitBlock";
 import { MediaCardGrid } from "@/components/sections/cards/MediaCardGrid";
 import { NewsCardRow } from "@/components/sections/cards/NewsCardRow";
 import { SUS_PILLAR_CARDS } from "@/components/sections/cards/presets";
-import { TargetProgressCards } from "@/components/sections/stats/TargetProgressCards";
+import { SustainabilityPrograms } from "@/components/sections/stats/SustainabilityPrograms";
 import { StatRow } from "@/components/sections/stats/StatRow";
-import { SUS_TARGETS } from "@/data/site/targets";
+import { SUS_PROGRAMS, SUS_PROGRAMS_HEADING } from "@/data/site/targets";
 import { SUS_FOOTNOTES, SUS_STATS } from "@/data/site/stats";
 import { LATEST_HEADINGS, SUS_LATEST } from "@/data/site/latest";
 import {
@@ -25,16 +25,16 @@ export const metadata: Metadata = { title: "Sustainability | ESR — website pro
 /** /sustainability (SUS): Group_SustainabilityOverview. Header active item: Sustainability. */
 export default function SustainabilityPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Sustainability", href: null }]}>
       {/* §1 */}
       <PageIntro title={SUS_INTRO.title} body={SUS_INTRO.body} />
       {/* §2 overview image (the hidden text block is not built) */}
       <FullWidthImage />
-      {/* §3a–b "Strategic pillars": 3 static cards */}
+      {/* §3a–b "Sustainability objectives": 3 static cards */}
       <SectionHeading title={SUS_PILLARS_HEADING} />
       <MediaCardGrid variant="products3" cards={SUS_PILLAR_CARDS} />
-      {/* §4 "Our targets" progress cards */}
-      <TargetProgressCards {...SUS_TARGETS} />
+      {/* §4 "Our programs": 3 objectives, 10 program tiles (2174:21260) */}
+      <SustainabilityPrograms {...SUS_PROGRAMS_HEADING} objectives={SUS_PROGRAMS} />
       {/* §5a–b "Proof points": 4 stats + footnote */}
       <SectionHeading variant="bold" title={SUS_PROOF_POINTS_HEADING.title} sub={SUS_PROOF_POINTS_HEADING.sub} />
       <StatRow variant="sus" stats={SUS_STATS} footnotes={SUS_FOOTNOTES} label="Proof points" />

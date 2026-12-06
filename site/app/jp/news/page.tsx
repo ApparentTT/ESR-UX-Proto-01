@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "News and insights | ESR Japan — we
  */
 export default function JapanNewsPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "News and insights", href: null }]}>
       <PageIntro title={JP_NEWS_INTRO.title} body={JP_NEWS_INTRO.body} />
       <LocalNewsBrowser featured={JP_NEWS_FEATURED} articles={JP_NEWS_ARTICLES} />
       {/* "News from across the ESR group" → group News and insights */}
@@ -26,7 +26,7 @@ export default function JapanNewsPage() {
         buttonTemplate={JP_NEWS_GROUP_CTA.cta.label}
         href={JP_NEWS_GROUP_CTA.cta.href}
       />
-      <FormBlock variant="mediaEnquiry" id="media-enquiries" fields={["name", "email", "message", "consent"]} />
+      <FormBlock variant="mediaEnquiryLocal" id="media-enquiries" />
     </LocalPageShell>
   );
 }

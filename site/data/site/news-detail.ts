@@ -15,6 +15,7 @@
 import type { NewsCardData } from "@/components/sections/cards/NewsCard";
 import { HOME_LATEST, INV_LATEST } from "@/data/site/latest";
 import { JP_HOME_LATEST } from "@/data/site/local/home";
+import { JP_INV_LATEST } from "@/data/site/local/investors";
 import { JP_NEWS_ARTICLES, JP_NEWS_FEATURED, type JpNewsArticle } from "@/data/site/local/news";
 import { SHARE_COPY } from "@/data/site/share";
 import { NEWS_ARTICLES, NEWS_FEATURED, NEWS_MARKETS, NEWS_TOPICS, NEWS_TYPES, type NewsArticle } from "@/data/site/news";
@@ -206,7 +207,7 @@ const JP_ARTICLES: ArticleRecord[] = unique([
   ...(slugOf(JP_NEWS_FEATURED.href)
     ? [{ slug: slugOf(JP_NEWS_FEATURED.href)!, title: JP_NEWS_FEATURED.headline, date: JP_NEWS_FEATURED.date, tags: JP_NEWS_FEATURED.tags, body: LOCAL_PRESS_BODY }]
     : []),
-  ...fromCards(JP_HOME_LATEST, localBody),
+  ...fromCards([...JP_HOME_LATEST, ...JP_INV_LATEST], localBody),
   {
     slug: JP_DRAWN_SLUG,
     title: "ESR Appoints Reini Otter as CEO of Australia and New Zealand Business",

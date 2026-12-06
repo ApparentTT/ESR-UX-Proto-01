@@ -109,7 +109,8 @@ function LocalBlock({ block, onSubmitted }: { block: LocalMegaBlock; onSubmitted
     case "item":
       return <Item block={block} />;
     case "propertySearch":
-      return <PropertySearchForm block={block} onSubmitted={onSubmitted} className="w-[412px] max-w-full" />;
+      // Local Japan / desktop 2276:820: 576 wide (30 to 606), giving way to the map toward 1180
+      return <PropertySearchForm block={block} onSubmitted={onSubmitted} className="w-[576px] min-w-[300px] shrink" />;
     case "funds":
       return <Funds block={block} />;
     default:

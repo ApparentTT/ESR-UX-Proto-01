@@ -53,7 +53,7 @@ function ArticleIntro({ site, article }: { site: ArticleSite; article: ArticleRe
           >
             {C.downloadPdf}
           </Button>
-          <ArticleShare title={article.title} copy={C.share} />
+          <ArticleShare title={article.title} copy={C.share} site={site} />
         </div>
       </div>
     </div>
@@ -154,7 +154,7 @@ export function ArticleDetail({ site, article }: { site: ArticleSite; article: A
       </article>
       <RelatedArticles title={C.relatedTitle} cards={relatedArticles(site, article.slug)} gutter={GUTTER} />
       {site === "group" && <MarketChips title={C.marketsTitle} markets={C.markets.map((label) => ({ label, href: "/jp" }))} />}
-      <FormBlock variant="mediaEnquiry" id="media-enquiries" fields={site === "jp" ? ["name", "email", "message", "consent"] : undefined} />
+      <FormBlock variant={site === "jp" ? "mediaEnquiryLocal" : "mediaEnquiry"} id="media-enquiries" />
     </>
   );
 }

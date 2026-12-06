@@ -14,11 +14,11 @@ const PORTFOLIO: Group = {
     { label: "Properties", href: "/portfolio/properties" },
     { label: "Developments", href: "/portfolio/developments" },
     { label: "Data centres", href: "/portfolio/data-centres" },
-    // Its own website, not part of the prototype
-    { label: "Adjacent infrastructure" },
+    { label: "Adjacent infrastructure", href: "/portfolio/adjacent-infrastructure" },
   ],
 };
-const INVESTORS: Group = { title: "Investment management", links: [{ label: "Investing with ESR", href: "/investors" }, { label: "Our funds", href: "/investors#flagship-funds" }] };
+// Global footer on R2_Group_homepage 1347:50822
+const INVESTORS: Group = { title: "Investment management", links: [{ label: "Investors overview", href: "/investors" }] };
 const SUSTAINABILITY: Group = {
   title: "Sustainability",
   links: [
@@ -49,6 +49,8 @@ const ABOUT: Group = {
   ],
 };
 const LEGAL = ["Terms & Conditions", "Privacy", "Cookies Policy"];
+/** The Preference centre (email preferences; the forms' opt-in copy points to it). Not drawn in the footer: added so it can be reached. */
+export const PREFERENCES_LINK = { label: "Preference centre", href: "/preferences" };
 
 function FooterLink({ label, href, className = "" }: { label: string; href?: string; className?: string }) {
   return href ? (
@@ -164,6 +166,11 @@ export function SiteFooter() {
                 <InertLink className="inline-flex min-h-10 items-center hover:text-ink hover:underline md:min-h-0">{l}</InertLink>
               </li>
             ))}
+            <li>
+              <Link href={PREFERENCES_LINK.href} className="inline-flex min-h-10 items-center hover:text-ink hover:underline md:min-h-0">
+                {PREFERENCES_LINK.label}
+              </Link>
+            </li>
           </ul>
         </div>
       </Container>

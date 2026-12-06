@@ -6,14 +6,14 @@ import { StackedBarChart, type StackedBarChartProps } from "./StackedBarChart";
 /**
  * "Our investment track record" (inventory B26, INV §3).
  * Surface band, 80/80, column with a 40px gap: Bold 40 head + muted sub (max 760),
- * StatRow bold5, then the white stacked-bar chart card.
+ * StatRow bold5, then (optional) the white stacked-bar chart card. The current wireframe (973:14141) has no chart.
  */
 export type TrackRecordProps = {
   title: string;
   sub?: string;
   /** Five stats for the bold5 row; stat 5 carries `sideLabel` */
   stats: StatItem[];
-  chart: Omit<StackedBarChartProps, "as" | "id">;
+  chart?: Omit<StackedBarChartProps, "as" | "id">;
   id?: string;
 };
 
@@ -28,7 +28,7 @@ export function TrackRecord({ title, sub, stats, chart, id = "track-record" }: T
         {sub && <p className="max-w-[760px] text-[16px] leading-[1.45] text-muted-surface lg:text-[18px]">{sub}</p>}
       </div>
       <StatList variant="bold5" stats={stats} />
-      <StackedBarChart {...chart} as="h3" id={`${id}-chart`} />
+      {chart && <StackedBarChart {...chart} as="h3" id={`${id}-chart`} />}
     </Section>
   );
 }

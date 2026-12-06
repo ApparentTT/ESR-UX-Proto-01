@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { MARKET_PANEL, NAV_MARKETS } from "@/config/nav";
+import { MARKET_PANEL, NAV_MARKETS, NAV_REGIONS, type NavMarket } from "@/config/nav";
 import { MarketRow } from "./parts";
 
 /** "Currently viewing: Group (EN)", static text. */
@@ -33,10 +33,46 @@ export function MarketColumns({ labelledBy, columns, children }: { labelledBy: s
   );
 }
 
+/** One market row's cell list (no list element), for a column of a region group. */
+function RowList({ markets }: { markets: NavMarket[] }) {
+  return (
+    <ul className="flex flex-col">
+      {markets.map((m) => (
+        <li key={m.name} className="flex min-h-11 items-center border-b border-line py-2.5">
+          <MarketRow name={m.marketName ?? m.name} languages={m.languages} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Desktop market selector (Figma Group_Find your market 672:25832, reworked from the presentation feedback):
- * white full-bleed panel under the header, intro and "Currently viewing" over a 4-column text list of the
- * markets, each with its language versions as separate links (no cards, no region tags).
+ * The markets grouped under Asia, Oceania and Middle East (Group_Find your market 2276:824): four columns,
+ * Asia filling the first two (five, then four), each region's name in a small label over its first column.
+ */
+export function RegionMarketColumns({ labelledBy }: { labelledBy: string }) {
+  return (
+    <div role="group" aria-labelledby={labelledBy} className="grid grid-cols-4 gap-x-8">
+      {NAV_REGIONS.map((region) => {
+        const markets = NAV_MARKETS.filter((m) => m.region === region);
+        const cols = region === "Asia" ? [markets.slice(0, Math.ceil(markets.length / 2)), markets.slice(Math.ceil(markets.length / 2))] : [markets];
+        return (
+          <section key={region} aria-label={region} className={`grid gap-x-8 ${cols.length === 2 ? "col-span-2 grid-cols-2" : ""}`}>
+            <h3 className="col-span-full pb-1 text-[13px] font-medium leading-5 tracking-[0.01em] text-muted">{region}</h3>
+            {cols.map((c, i) => (
+              <RowList key={i} markets={c} />
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Desktop market selector (Figma Group_Find your market 2276:824): white full-bleed panel under the header,
+ * intro and "Currently viewing" over the markets grouped by region in four columns, each with its language
+ * versions as separate links.
  */
 export function MarketMenu({ id, labelledBy, animate }: { id: string; labelledBy: string; animate: boolean }) {
   const titleId = useId();
@@ -57,12 +93,8 @@ export function MarketMenu({ id, labelledBy, animate }: { id: string; labelledBy
           </div>
           <CurrentMarket className="text-right" />
         </div>
-        <div className="mt-[18px]">
-          <MarketColumns labelledBy={titleId} columns={4}>
-            {NAV_MARKETS.map((m) => (
-              <MarketRow key={m.name} name={m.name} languages={m.languages} />
-            ))}
-          </MarketColumns>
+        <div className="mt-6">
+          <RegionMarketColumns labelledBy={titleId} />
         </div>
       </div>
     </div>

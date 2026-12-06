@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: "About us | ESR Japan — website pro
 /** /jp/about: R2_Local_About (Key wireframes 1347:77157, mobile 1347:77158). Local nav: About. */
 export default function JapanAboutPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "About", href: null }]}>
       {/* Intro + "Discover more about ESR group" (group About page) */}
       <LocalIntro title={JP_ABOUT_INTRO.title} body={JP_ABOUT_INTRO.body} action={JP_ABOUT_INTRO.action} />
       <FullWidthImage size="tall" />

@@ -40,3 +40,9 @@ export const HOME_CASE_STUDY: { title: string; body: string; actions: FeatureBan
 
 /** §9a */
 export const HOME_EXPLORE_HEADING = "Explore more about us";
+
+/** Space Report band (2188:34411): above the footer; the report itself is a separate document (inert) */
+export const HOME_SPACE_REPORT = {
+  title: "Stay up to date on vacancies",
+  link: { label: "Download our space report", href: null },
+};

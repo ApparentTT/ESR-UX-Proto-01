@@ -48,51 +48,13 @@ export const CGOV_DOCUMENTS: Omit<DocumentListProps, "variant"> = {
   footnote: "Documents are reviewed annually. Last updated [date].",
 };
 
-/** SGOV §7: "Policies" (pure black text, as drawn). */
+/** SGOV "Policies" (singleRows). */
 export const SGOV_POLICIES: Omit<DocumentListProps, "variant"> = {
   title: "Policies",
   sub: "Our published ESG policies, available to download.",
   format: "PDF",
-  groups: [
-    {
-      label: "Environment",
-      documents: [
-        { name: "Environmental policy", href: null },
-        { name: "Climate change policy", href: null },
-        { name: "Biodiversity policy", href: null },
-      ],
-    },
-    {
-      label: "Social and governance",
-      documents: [
-        { name: "Modern slavery statement", href: null },
-        { name: "Supplier code of conduct", href: null },
-        { name: "Whistleblower policy", href: null },
-      ],
-    },
-  ],
-};
-
-/**
- * SGOV §6 panel line: "Sustainability report, ESG data pack, TCFD disclosure, assurance statement",
- * split into four inert links with identical visible text. 2024 and 2023 are not designed and reuse it.
- */
-const DISCLOSURE_LINKS = [
-  { label: "Sustainability report", href: null },
-  { label: "ESG data pack", href: null },
-  { label: "TCFD disclosure", href: null },
-  { label: "assurance statement", href: null },
-];
-
-/** SGOV §6: 2025 open by default. */
-export const SGOV_PAST_DISCLOSURES: AccordionProps = {
-  title: "Past disclosures by year",
-  items: [
-    { label: "2025", links: DISCLOSURE_LINKS },
-    { label: "2024", links: DISCLOSURE_LINKS },
-    { label: "2023", links: DISCLOSURE_LINKS },
-  ],
-  defaultOpen: 0,
+  /* Policies 2188:43881: only the ESG policy is shown (more may be added later) */
+  groups: [{ label: "Policies", documents: [{ name: "ESG policy", href: null }] }],
 };
 
 /**

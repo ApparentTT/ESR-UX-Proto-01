@@ -101,7 +101,8 @@ function buildIndex(): SearchEntry[] {
   const out: SearchEntry[] = [];
 
   for (const p of PAGES) {
-    if (SEARCH_PAGES.has(p.href)) continue;
+    // State links (query strings) are prototype shortcuts, not pages
+    if (SEARCH_PAGES.has(p.href) || p.href.includes("?")) continue;
     const local = isLocal(p.href);
     out.push({
       id: `page:${p.href}`,

@@ -97,7 +97,7 @@ export function ExploreLink({
     return (
       <SmartLink
         href={href}
-        {...(offsite && href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(offsite && href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         className={`${HIT} group inline-flex items-center gap-3 text-[13px] font-bold leading-5 text-[#393939] underline underline-offset-2 ${className}`}
       >
         {label}

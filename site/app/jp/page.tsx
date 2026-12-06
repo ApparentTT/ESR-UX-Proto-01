@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LocalPageShell } from "@/components/layout/local/LocalPageShell";
+import { FormBlock } from "@/components/sections/forms/FormBlock";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { SplitStatement } from "@/components/sections/blocks/SplitStatement";
 import { BentoAccordion } from "@/components/sections/carousels/BentoAccordion";
@@ -50,6 +51,8 @@ export default function JapanHomePage() {
       {/* Explore more about us */}
       <SectionHeading title={JP_HOME_EXPLORE_HEADING} />
       <MediaCardGrid variant="explore2" cards={JP_HOME_EXPLORE_CARDS} />
+      {/* "Stay up to date": the general sign-up above the footer (Forms Journey 11, LeadCapture 1989:23150) */}
+      <FormBlock variant="generalSignUp" />
     </LocalPageShell>
   );
 }

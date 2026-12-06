@@ -1,7 +1,7 @@
 /**
  * "Our asset classes" module content (Figma 1455:42800; every instance shares the heading, BENTO_HEADING): PORT §3, DEV §6, DC §8 and the fund page.
  * Industrial and logistics opens with the Properties and Developments cards; Data centres and Adjacent infrastructure open
- * with the section lorem and "Explore now" (Adjacent infrastructure is not built, so its link is inert).
+ * with the section lorem and "Explore now".
  */
 import type { BentoAccordionProps, BentoTile } from "@/components/sections/carousels/BentoAccordion";
 
@@ -19,7 +19,7 @@ export const BENTO_TILES: BentoTile[] = [
     title: "Data centres",
     href: "/portfolio/data-centres",
   },
-  { id: "infrastructure", title: "Adjacent infrastructure", href: null },
+  { id: "infrastructure", title: "Adjacent infrastructure", href: "/portfolio/adjacent-infrastructure" },
 ];
 
 const LOREM_2 =
@@ -50,11 +50,24 @@ export const DEV_WHAT_WE_DEVELOP: BentoAccordionProps = {
   hideHref: "/portfolio/developments",
 };
 
-/** DC §8: the Data centres tile is the current page */
+/**
+ * DC §8 (Figma 2188:47097): the page's own Data centres tile is left out; Adjacent infrastructure is featured
+ * (the wide tile, open) and Industrial and logistics, with its Properties and Developments cards, sits on the right.
+ */
 export const DC_EXPLORE_PORTFOLIO: BentoAccordionProps = {
   description: LOREM_4,
-  tiles: BENTO_TILES,
+  tiles: [
+    { ...BENTO_TILES[2], exploreLabel: "Explore Adjacent infrastructure" },
+    BENTO_TILES[0],
+  ],
   currentHref: "/portfolio/data-centres",
+};
+
+/** Adjacent infrastructure §7 (Figma 2184:26441): all three tiles, Industrial and logistics open; this page's tile is current */
+export const AI_OUR_ASSETS: BentoAccordionProps = {
+  description: LOREM_2,
+  tiles: BENTO_TILES,
+  currentHref: "/portfolio/adjacent-infrastructure",
 };
 
 /** Fund detail (Figma 1246:27945): no tile is the current page */

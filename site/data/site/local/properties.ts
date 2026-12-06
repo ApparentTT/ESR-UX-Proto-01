@@ -13,6 +13,7 @@ import { PROP_INTRO } from "@/data/site/pages/portfolio";
 import { JP } from "./shared";
 import { JP_PORT_OUR_ASSETS } from "./portfolio";
 import { JP_DRAWN_PROPERTY, jpPropertyHref } from "./property-detail";
+import { ENQUIRY_ID } from "@/components/sections/property/enquire";
 
 /** 1110:72068 (the group intro copy, as drawn) */
 export const JP_PROP_INTRO = PROP_INTRO;
@@ -61,6 +62,24 @@ export const JP_PROP_FEATURED = {
     { status: "Available now", title: NAME, type: "Industrial", size: "5,539-13,850 sqm", href: DETAIL },
   ] satisfies PropertyCardData[],
   link: { label: "View all properties", href: JP.findProperties },
+};
+
+/** "Enquire →" beside Explore: opens the property's enquiry form */
+const ENQUIRE = { label: "Enquire", href: `${DETAIL}#${ENQUIRY_ID}` };
+
+/**
+ * The optional Enquire link on every card (South Korea "Enquire direct from property card" 1806:22499), shown on
+ * /jp/properties?cards=enquire. ?cards=row shows the three-card row for a market with few properties (1806:22700).
+ */
+export const JP_PROP_FEATURED_ENQUIRE = {
+  ...JP_PROP_FEATURED,
+  featured: { ...JP_PROP_FEATURED.featured, enquire: ENQUIRE },
+  cards: JP_PROP_FEATURED.cards.map((c) => ({ ...c, enquire: ENQUIRE })),
+};
+export const JP_PROP_FEATURED_ROW = {
+  title: JP_PROP_FEATURED.title,
+  featured: JP_PROP_FEATURED_ENQUIRE.featured,
+  cards: JP_PROP_FEATURED_ENQUIRE.cards.slice(0, 2),
 };
 
 /** Carousel 1110:73806: one slide drawn, repeated for the three dots; "View case study" is inert */

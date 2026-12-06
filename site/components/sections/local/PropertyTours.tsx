@@ -7,7 +7,7 @@ import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { Icon } from "@/components/ui/Icon";
 import { PAD, T } from "@/components/ui/type";
 import { LAND, PLACES, ROADS, WATER, type LatLng } from "@/data/mapGeometry";
-import type { Tour } from "@/data/site/local/property-tours";
+import { jpTourHref, type Tour } from "@/data/site/local/property-tours";
 
 type Copy = {
   upcomingTitle: string;
@@ -20,9 +20,19 @@ type Copy = {
   selectedBadge: string;
   signUp: string;
   signUpClosed: string;
-  signUpHref: string | null;
+  registered: string;
+  registeredToast: string;
   close: string;
+  noUpcomingCount: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyNotify: string;
+  emptyBrowse: { label: string; href: string | null };
 };
+
+/** The drawn success green (Registered pill, toast icon): there is no success token */
+const OK_TEXT = "text-[#15803D]";
+const OK_PILL = "bg-[#DCFCE7] text-[#15803D]";
 
 /**
  * Property tours (Local_PropertyTours 1258:28925 "UpcomingEventsByMap" + 1258:28940 "PropertyTourList", with
@@ -31,15 +41,117 @@ type Copy = {
  * Clicking a pin opens a card anchored to it (on top of the map from 768, under the map below that) and
  * highlights the matching row ("Selected on map"). The same pin again, the close button, Esc or a click on the
  * map clears both. One pin at a time.
+ * Sign-up (row and map card) opens the tour's page with its registration form. `registered` is the tour just
+ * registered for (04 Back to tours 1993:24599): its row reads "Registered" and a dismissible toast confirms it.
+ * `empty` is the no-upcoming-tours state (1911:2, 1911:47, annotation 1911:148): the map gives way to an empty
+ * state ("0 upcoming", Notify me scrolls to `notifyId`, Browse goes to property search) and only past tours
+ * are listed; with no past tours either, All tours is hidden.
  */
-export function PropertyTours({ tours, copy }: { tours: Tour[]; copy: Copy }) {
+export function PropertyTours({
+  tours: allTours,
+  copy,
+  registered = null,
+  empty = false,
+  notifyId,
+}: {
+  tours: Tour[];
+  copy: Copy;
+  registered?: string | null;
+  empty?: boolean;
+  notifyId: string;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const toggle = (id: string) => setSelected((s) => (s === id ? null : id));
+  const tours = empty ? allTours.filter((t) => t.past) : allTours;
+  const done = tours.find((t) => t.id === registered && !t.past) ?? null;
   return (
     <>
-      <TourMap tours={tours} copy={copy} selected={selected} onToggle={toggle} onClear={() => setSelected(null)} />
-      <TourList tours={tours} copy={copy} selected={selected} />
+      {done && <RegisteredToast tour={done} copy={copy} />}
+      {empty ? (
+        <NoTours copy={copy} notifyId={notifyId} />
+      ) : (
+        <TourMap tours={tours} copy={copy} selected={selected} registered={done?.id ?? null} onToggle={toggle} onClear={() => setSelected(null)} />
+      )}
+      {tours.length > 0 && <TourList tours={tours} copy={copy} selected={selected} registered={done?.id ?? null} />}
     </>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------------ states */
+
+/** Toast / Registered (1993:24600): ink bar under the header, green check, message, close */
+function RegisteredToast({ tour, copy }: { tour: Tour; copy: Copy }) {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  const msg = copy.registeredToast.replace("{name}", tour.name).replace("{day}", tour.date.replace(/ \d{4}$/, ""));
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-[84px] z-40 flex justify-center px-4 lg:top-[126px]">
+      <div
+        role="status"
+        className="anim-pop pointer-events-auto flex max-w-[640px] items-start gap-3 rounded-card bg-ink py-3 pl-4 pr-2 text-[14px] leading-[1.48] text-white shadow-[0_8px_21px_rgba(0,0,0,0.18)] md:items-center"
+      >
+        <Icon name="check_circle" size={20} className="mt-0.5 shrink-0 text-[#4ADE80] md:mt-0" />
+        <p className="flex-1 py-0.5">{msg}</p>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label={copy.close}
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-btn text-white hover:bg-white/10"
+        >
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** UpcomingEventsByMap / no tours (1911:2): the map is replaced by an empty state */
+function NoTours({ copy, notifyId }: { copy: Copy; notifyId: string }) {
+  const headingId = useId();
+  return (
+    <Section bg="surface" aria-labelledby={headingId} className={PAD.mid} containerClassName="flex flex-col gap-6 lg:gap-7">
+      <div className="flex items-center gap-4">
+        <h2 id={headingId} className={`${T.h36b} flex-1`}>
+          {copy.upcomingTitle}
+        </h2>
+        <p className="whitespace-nowrap text-[14px] font-medium leading-[1.48] text-muted-surface">{copy.noUpcomingCount}</p>
+      </div>
+      <div className="flex flex-col items-center gap-3 rounded-card border border-line bg-white px-6 py-12 text-center md:py-[72px]">
+        <span className="inline-flex size-[72px] items-center justify-center rounded-full bg-surface text-muted-surface">
+          <Icon name="event_busy" size={30} />
+        </span>
+        <h3 className="mt-2 text-[22px] font-semibold leading-[1.3] text-ink lg:text-[28px]">{copy.emptyTitle}</h3>
+        <p className="max-w-[560px] text-[15px] leading-[1.6] text-muted-surface lg:text-[16px]">{copy.emptyBody}</p>
+        <div className="mt-3 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <a
+            href={`#${notifyId}`}
+            className="inline-flex min-h-[43px] items-center justify-center gap-2 rounded-btn bg-ink px-5 text-[14px] font-medium leading-[1.48] text-white hover:bg-black"
+          >
+            {copy.emptyNotify}
+            <Icon name="arrow_downward" size={17} />
+          </a>
+          <SmartLink
+            href={copy.emptyBrowse.href}
+            className="inline-flex min-h-[43px] items-center justify-center rounded-btn border border-ink bg-white px-5 text-[14px] font-medium leading-[1.48] text-ink hover:bg-surface"
+          >
+            {copy.emptyBrowse.label}
+          </SmartLink>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function RegisteredPill({ copy, size = "md" }: { copy: Copy; size?: "sm" | "md" }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-btn font-medium leading-[1.48] ${OK_PILL} ${
+        size === "sm" ? "mt-1 py-2.5 text-[13px]" : "min-h-[43px] px-[22px] text-[14px]"
+      }`}
+    >
+      {copy.registered}
+      <Icon name="check_circle" size={size === "sm" ? 15 : 17} className={OK_TEXT} />
+    </span>
   );
 }
 
@@ -75,12 +187,14 @@ function TourMap({
   tours,
   copy,
   selected,
+  registered,
   onToggle,
   onClear,
 }: {
   tours: Tour[];
   copy: Copy;
   selected: string | null;
+  registered: string | null;
   onToggle: (id: string) => void;
   onClear: () => void;
 }) {
@@ -188,20 +302,20 @@ function TourMap({
         <p className="pointer-events-none absolute bottom-2.5 left-4 text-[12px] leading-[1.48] text-muted-surface">{copy.mapHint}</p>
         {active && (
           <div data-popover id={popId} className="absolute hidden md:block" style={popStyle}>
-            <TourCard tour={active} copy={copy} onClose={onClear} />
+            <TourCard tour={active} copy={copy} onClose={onClear} registered={active.id === registered} />
           </div>
         )}
       </div>
       {active && (
         <div data-popover className="md:hidden">
-          <TourCard tour={active} copy={copy} onClose={onClear} />
+          <TourCard tour={active} copy={copy} onClose={onClear} registered={active.id === registered} />
         </div>
       )}
     </Section>
   );
 }
 
-function TourCard({ tour, copy, onClose }: { tour: Tour; copy: Copy; onClose: () => void }) {
+function TourCard({ tour, copy, onClose, registered }: { tour: Tour; copy: Copy; onClose: () => void; registered: boolean }) {
   return (
     <div role="group" aria-label={`${tour.name}, ${tour.date}`} className="overflow-hidden rounded-[9px] bg-white shadow-[0_8px_21px_rgba(0,0,0,0.18)]">
       <div className="relative">
@@ -219,13 +333,17 @@ function TourCard({ tour, copy, onClose }: { tour: Tour; copy: Copy; onClose: ()
         <Meta tour={tour} size="sm" />
         <p className="text-[15px] font-medium leading-[1.48] text-ink">{tour.name}</p>
         <Address tour={tour} size="sm" />
-        <SmartLink
-          href={copy.signUpHref}
-          className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-[5px] bg-ink py-2.5 text-[13px] font-medium leading-[1.48] text-white hover:bg-black"
-        >
-          {copy.signUp}
-          <Icon name="open_in_new" size={15} />
-        </SmartLink>
+        {registered ? (
+          <RegisteredPill copy={copy} size="sm" />
+        ) : (
+          <SmartLink
+            href={jpTourHref(tour)}
+            className="mt-1 inline-flex items-center justify-center gap-1.5 rounded-[5px] bg-ink py-2.5 text-[13px] font-medium leading-[1.48] text-white hover:bg-black"
+          >
+            {copy.signUp}
+            <Icon name="open_in_new" size={15} />
+          </SmartLink>
+        )}
       </div>
     </div>
   );
@@ -260,7 +378,7 @@ function Address({ tour, size = "md" }: { tour: Tour; size?: "sm" | "md" }) {
   );
 }
 
-function TourList({ tours, copy, selected }: { tours: Tour[]; copy: Copy; selected: string | null }) {
+function TourList({ tours, copy, selected, registered }: { tours: Tour[]; copy: Copy; selected: string | null; registered: string | null }) {
   const headingId = useId();
   const upcoming = tours.filter((t) => !t.past);
   const past = tours.filter((t) => t.past);
@@ -275,15 +393,15 @@ function TourList({ tours, copy, selected }: { tours: Tour[]; copy: Copy; select
       <div>
         <ul>
           {upcoming.map((t) => (
-            <TourRow key={t.id} tour={t} copy={copy} selected={t.id === selected} />
+            <TourRow key={t.id} tour={t} copy={copy} selected={t.id === selected} registered={t.id === registered} />
           ))}
         </ul>
         {past.length > 0 && (
           <>
-            <h3 className="mt-5 border-t border-line pt-2.5 text-[14px] font-medium leading-[1.48] text-muted lg:mt-8">{copy.pastLabel}</h3>
+            <h3 className={`${upcoming.length ? "mt-5" : ""} border-t border-line pt-2.5 text-[14px] font-medium leading-[1.48] text-muted ${upcoming.length ? "lg:mt-8" : ""}`}>{copy.pastLabel}</h3>
             <ul>
               {past.map((t) => (
-                <TourRow key={t.id} tour={t} copy={copy} selected={false} />
+                <TourRow key={t.id} tour={t} copy={copy} selected={false} registered={false} />
               ))}
             </ul>
           </>
@@ -293,7 +411,7 @@ function TourList({ tours, copy, selected }: { tours: Tour[]; copy: Copy; select
   );
 }
 
-function TourRow({ tour, copy, selected }: { tour: Tour; copy: Copy; selected: boolean }) {
+function TourRow({ tour, copy, selected, registered }: { tour: Tour; copy: Copy; selected: boolean; registered: boolean }) {
   const badge = tour.past ? (
     <span className="rounded-[4px] bg-surface px-2.5 py-1 text-[12px] font-medium leading-[1.48] text-muted-surface">{copy.pastBadge}</span>
   ) : selected ? (
@@ -314,9 +432,11 @@ function TourRow({ tour, copy, selected }: { tour: Tour; copy: Copy; selected: b
           <span className="inline-flex min-h-[43px] shrink-0 items-center justify-center rounded-btn bg-surface px-[22px] text-[14px] font-medium leading-[1.48] text-muted-surface">
             {copy.signUpClosed}
           </span>
+        ) : registered ? (
+          <RegisteredPill copy={copy} />
         ) : (
           <SmartLink
-            href={copy.signUpHref}
+            href={jpTourHref(tour)}
             className="inline-flex min-h-[43px] shrink-0 items-center justify-center gap-2 rounded-btn bg-ink pl-[22px] pr-[18px] text-[14px] font-medium leading-[1.48] text-white hover:bg-black"
           >
             {copy.signUp}

@@ -10,12 +10,15 @@ import { Accordion } from "@/components/sections/listings/Accordion";
 import { FormBlock } from "@/components/sections/forms/FormBlock";
 import { ServiceSteps } from "@/components/sections/local/ServiceSteps";
 import { FeaturedPropertiesBlock } from "@/components/sections/local/FeaturedPropertiesBlock";
-import { PropertySearchEntry } from "@/components/sections/local/PropertySearchEntry";
+import { SpaceReportBand } from "@/components/sections/property/SpaceReportBand";
 import { PROP_CUSTOMERS } from "@/data/site/logoMarquees";
 import { PORTFOLIO_FAQ } from "@/data/site/documents";
-import { JP_INVEST, JP_NEWSLETTER, JP_SEARCH_ENTRY } from "@/data/site/local/shared";
+import { JP_INVEST } from "@/data/site/local/shared";
+import { SPACE_REPORT_BAND } from "@/data/site/pages/properties";
 import {
   JP_PROP_FEATURED,
+  JP_PROP_FEATURED_ENQUIRE,
+  JP_PROP_FEATURED_ROW,
   JP_PROP_INTRO,
   JP_PROP_OUR_ASSETS,
   JP_PROP_QUOTES,
@@ -25,18 +28,28 @@ import {
 
 export const metadata: Metadata = { title: "Properties | ESR Japan — website prototype" };
 
-/** /jp/properties: Japan properties (Key wireframes R2Local_Properties 1347:69176; mobile 1347:69177). */
-export default function JapanPropertiesPage() {
+type Props = { searchParams: Promise<{ cards?: string }> };
+
+/**
+ * /jp/properties: Japan properties (Key wireframes R2Local_Properties 1347:69176; mobile 1347:69177). The "Find space
+ * for your business" search entry is no longer on this page. Prototype states of the featured cards:
+ * ?cards=enquire adds the optional Enquire link to every card (1806:22499); ?cards=row shows three cards in a row
+ * with Enquire, for a market with only a few properties (1806:22700).
+ */
+export default async function JapanPropertiesPage({ searchParams }: Props) {
+  const { cards } = await searchParams;
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "Our portfolio", href: "/jp/portfolio" }, { label: "Properties", href: null }]}>
       {/* Properties (h1) */}
       <PageIntro title={JP_PROP_INTRO.title} body={JP_PROP_INTRO.body} />
       {/* Let us take care of the property management */}
       <ServiceSteps {...JP_PROP_SERVICES} />
       {/* Featured properties + View all properties */}
-      <FeaturedPropertiesBlock {...JP_PROP_FEATURED} />
-      {/* Find space for your business */}
-      <PropertySearchEntry {...JP_SEARCH_ENTRY} />
+      {cards === "row" ? (
+        <FeaturedPropertiesBlock {...JP_PROP_FEATURED_ROW} layout="row" />
+      ) : (
+        <FeaturedPropertiesBlock {...(cards === "enquire" ? JP_PROP_FEATURED_ENQUIRE : JP_PROP_FEATURED)} />
+      )}
       {/* Customer quotes */}
       <QuoteCarousel {...JP_PROP_QUOTES} />
       {/* Our customers */}
@@ -50,7 +63,9 @@ export default function JapanPropertiesPage() {
       {/* FAQ */}
       <Accordion {...PORTFOLIO_FAQ} />
       {/* Newsletter */}
-      <FormBlock variant="newsletter" {...JP_NEWSLETTER} />
+      <FormBlock variant="availableProperties" />
+      {/* "Space Report — Band" (2188:38372) */}
+      <SpaceReportBand {...SPACE_REPORT_BAND} />
     </LocalPageShell>
   );
 }

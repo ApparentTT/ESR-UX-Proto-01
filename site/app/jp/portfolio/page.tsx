@@ -11,7 +11,7 @@ import { JapanMap } from "@/components/sections/local/JapanMap";
 import { LocalKeyStats } from "@/components/sections/local/LocalKeyStats";
 import { LocalPropertyCards } from "@/components/sections/local/LocalPropertyCards";
 import { PORT_CUSTOMERS } from "@/data/site/logoMarquees";
-import { JP_INVEST, JP_NEWSLETTER, jpFeaturedProperties } from "@/data/site/local/shared";
+import { JP_INVEST, jpFeaturedProperties } from "@/data/site/local/shared";
 import {
   JP_PORT_CASE_STUDY_BAND,
   JP_PORT_FEATURED_HEADING,
@@ -27,7 +27,12 @@ export const metadata: Metadata = { title: "Our portfolio | ESR Japan — websit
 /** /jp/portfolio: Japan portfolio overview (Key wireframes R2_local_PortfolioOverview-Japan 1347:60557; mobile 1347:60556). */
 export default function JapanPortfolioPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell
+      breadcrumb={[
+        { label: "Home", href: "/jp" },
+        { label: "Our portfolio", href: null },
+      ]}
+    >
       {/* Portfolio overview (h1) */}
       <PageIntro title={JP_PORT_INTRO.title} body={JP_PORT_INTRO.body} />
       {/* We span + Japan map */}
@@ -46,7 +51,7 @@ export default function JapanPortfolioPage() {
       {/* Invest with ESR */}
       <SplitBlock {...JP_INVEST} />
       {/* Newsletter */}
-      <FormBlock variant="newsletter" {...JP_NEWSLETTER} />
+      <FormBlock variant="spaceReportLocal" />
     </LocalPageShell>
   );
 }

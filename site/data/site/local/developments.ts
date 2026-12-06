@@ -6,24 +6,31 @@
 import type { LocalStat } from "@/components/sections/local/LocalKeyStats";
 import type { BentoAccordionProps } from "@/components/sections/carousels/BentoAccordion";
 import type { FeatureBandAction } from "@/components/sections/blocks/FeatureBand";
+import type { PropertySearchEntryProps } from "@/components/sections/local/PropertySearchEntry";
 import { JP } from "./shared";
 import { JP_PORT_OUR_ASSETS } from "./portfolio";
 
 export const JP_DEV_INTRO = {
-  title: "Developments",
-  body: "We design and build logistics facilities across Japan, from first plan to first day of operation. Backed by group experience, delivered by a local team who know these markets.",
+  title: "Development",
+  body: "We design and build logistics facilities across Japan, from first plan to first day of operation. Backed by global experience, delivered by a local team who know these markets.",
 };
 
-/** "Find a development opportunity": submits to the ESR Japan property search, pre-lease included */
-export const JP_DEV_SEARCH = {
-  title: "Find a development opportunity",
-  typeLabel: "Development type",
-  placeholder: "Search prefecture, city or estate",
+/**
+ * "Find space" (Search entry 1416:99490; mobile 1416:99550), under the featured development case studies: the shared
+ * search entry into the ESR Japan property search. Its "Popular searches" row is hidden in the design. "View all
+ * Development" opens the search with pre-lease and build to suit included.
+ */
+export const JP_DEV_SEARCH: PropertySearchEntryProps = {
+  title: "Find space",
+  sub: "Pre-lease with ESR. Explore our current Development and available space opportunities.",
+  placeholder: "Search by location",
+  filtersLabel: "Filters",
   submitLabel: "Search",
+  viewAll: { label: "View all Development", href: "/properties/search?pre=1" },
 };
 
 export const JP_DEV_SCALE: { title: string; sub: string; stats: LocalStat[]; footnotes: string[] } = {
-  title: "Backed by group scale",
+  title: "Backed by global scale",
   sub: "A leading platform with the scale, expertise and local presence to deliver, wherever your business is heading next.",
   stats: [
     { value: "US $60.9B", label: "Total assets under management", sup: 1 },
@@ -37,8 +44,8 @@ export const JP_DEV_SCALE: { title: string; sub: string; stats: LocalStat[]; foo
   ],
 };
 
-/** Heading over the case study cards (1416:99584; its sub line is hidden in the design) */
-export const JP_DEV_FEATURED_HEADING = "Featured developments";
+/** Heading over the case study cards (1416:99581; its sub line is hidden in the design) */
+export const JP_DEV_FEATURED_HEADING = "Featured Development";
 
 export const JP_DEV_VIEW_ALL = { label: "View all case studies", href: JP.provenCapability };
 
@@ -63,10 +70,4 @@ export const JP_DEV_WHAT_WE_DEVELOP: BentoAccordionProps = {
   ...JP_PORT_OUR_ASSETS,
   currentHref: JP.developments,
   hideHref: JP.developments,
-};
-
-/** Newsletter: no country field, as drawn */
-export const JP_DEV_NEWSLETTER = {
-  title: "Get new development opportunities in your inbox",
-  body: "Sign up to our newsletter",
 };

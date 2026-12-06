@@ -19,6 +19,8 @@ export type BentoTile = {
   links?: BentoLink[];
   /** "Explore now" destination of the other tiles when open (null = inert). Undefined = no link. */
   href?: string | null;
+  /** Visible label of that link (default "Explore now"), e.g. "Explore Adjacent infrastructure" on DC */
+  exploreLabel?: string;
 };
 
 export type BentoAccordionProps = {
@@ -149,7 +151,7 @@ function Tile({
       {open && (
         <div id={panelId} className="anim-fade flex min-h-0 flex-1 flex-col">
           <p className={`mt-3 max-w-[658px] lg:mt-[29px] ${T.bodyLg}`}>{description}</p>
-          {wide && !!tile.links?.length ? (
+          {!!tile.links?.length ? (
             <ul role="list" className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-5 lg:mt-auto lg:gap-[26px]">
               {tile.links.map((l) => (
                 <li key={l.label}>
@@ -159,7 +161,7 @@ function Tile({
             </ul>
           ) : tile.href !== undefined ? (
             <div className="mt-6 lg:mt-auto">
-              <ExploreLink href={tile.href} label={tile.title} current={current} />
+              <ExploreLink href={tile.href} label={tile.title} text={tile.exploreLabel} current={current} />
             </div>
           ) : null}
         </div>
@@ -173,7 +175,7 @@ function isCurrent(href: string | null | undefined, current: string | null | und
 }
 
 /** "Explore now →" on an open tile: Medium 17/1.45 + arrow_forward. */
-function ExploreLink({ href, label, current }: { href: string | null; label: string; current?: string | null }) {
+function ExploreLink({ href, label, text, current }: { href: string | null; label: string; text?: string; current?: string | null }) {
   const here = isCurrent(href, current);
   return (
     <SmartLink
@@ -182,7 +184,11 @@ function ExploreLink({ href, label, current }: { href: string | null; label: str
       className={`${HIT} group inline-flex items-center gap-7 text-[16px] font-medium leading-[1.45] text-ink lg:text-[17px]`}
     >
       <span className={`underline-offset-4 group-hover:underline ${here ? "underline" : ""}`}>
-        Explore now<span className="sr-only">: {label}</span>
+        {text ?? (
+          <>
+            Explore now<span className="sr-only">: {label}</span>
+          </>
+        )}
       </span>
       <Icon name="arrow_forward" size={20} className="transition-transform group-hover:translate-x-1" />
     </SmartLink>

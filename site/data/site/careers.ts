@@ -4,6 +4,8 @@
  */
 import type { TalentDevelopmentProps } from "@/components/sections/infocards/TalentDevelopment";
 import type { MobilityMarketsProps } from "@/components/sections/infocards/MobilityMarkets";
+import type { MediaCardData } from "@/components/sections/cards/MediaCard";
+import type { OpenRole } from "@/components/sections/infocards/OpenRoles";
 
 const PILLAR_DESCRIPTION = "[Description to be supplied by the ESR people team]";
 
@@ -29,4 +31,45 @@ export const PEOPLE_MOBILITY: MobilityMarketsProps = {
     { name: "Greater China", href: null },
     { name: "India", href: null },
   ],
+};
+
+/* ---------- Our people: purpose, values, benefits, open roles (OurPeople Group 1273:80363, local 1273:80361) ---------- */
+
+
+/** "Our purpose" (OurPurpose 1185:17681): image left, text right, no button */
+export const PEOPLE_PURPOSE = {
+  title: "Our purpose",
+  body: "[Purpose statement to be supplied by ESR. One to two sentences on why ESR exists and what it is building towards across the group.]",
+};
+
+const VALUE_DESCRIPTION = "[Value description to be supplied by ESR]";
+
+/** "Our values" (OurValues 1931:22093) */
+export const PEOPLE_VALUES = {
+  title: "Our values",
+  sub: "The values that guide how we work with our customers, our partners and each other.",
+  items: ["Value 01", "Value 02", "Value 03", "Value 04"].map((title) => ({ title, description: VALUE_DESCRIPTION })),
+};
+
+const BENEFIT_DESCRIPTION = "[Description to be supplied by the ESR people team]";
+
+/** Benefits (Benefits 1931:22110): six static image cards; the hidden "India" cards are not built */
+export const PEOPLE_BENEFIT_CARDS: MediaCardData[] = [
+  { title: "Learning and development", body: "Structured development plans, study support and secondments across our markets." },
+  { title: "Wellbeing and flexibility", body: "Flexible working, parental leave above statutory, and wellbeing support in every market." },
+  { title: "Recognition and reward", body: "Clear pay frameworks, long term incentives and recognition that reaches beyond the top of the org chart." },
+  { title: "Benefit 04", body: BENEFIT_DESCRIPTION },
+  { title: "Benefit 05", body: BENEFIT_DESCRIPTION },
+  { title: "Benefit 06", body: BENEFIT_DESCRIPTION },
+];
+
+export const PEOPLE_BENEFITS_TITLE = "Group benefits";
+
+/** "Open roles in [Market]" (OpenRoles — local 1924:22033): three featured roles; the jobs board is external, so inert */
+export const PEOPLE_OPEN_ROLES: { title: string; sub: string; viewLabel: string; roles: OpenRole[]; cta: { label: string; href: string | null } } = {
+  title: "Open roles in [Market]",
+  sub: "XX roles open in [Market]. Apply through our jobs board.",
+  viewLabel: "View role",
+  roles: Array.from({ length: 3 }, () => ({ title: "[Role title]", location: "[Location]", contract: "[Contract type]", href: null })),
+  cta: { label: "See all open roles", href: null },
 };

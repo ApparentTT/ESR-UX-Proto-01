@@ -25,7 +25,7 @@ export function FeaturedPropertyCarousel({
   cards,
 }: {
   title: string;
-  link: { label: string; href: string | null };
+  link?: { label: string; href: string | null };
   cards: LocalPropertyCardData[];
 }) {
   const headingId = useId();
@@ -87,9 +87,11 @@ export function FeaturedPropertyCarousel({
           <h2 id={headingId} className={T.h40m}>
             {title}
           </h2>
-          <TextLink href={link.href} variant="explore" className="shrink-0 md:mt-3">
-            {link.label}
-          </TextLink>
+          {link && (
+            <TextLink href={link.href} variant="explore" className="shrink-0 md:mt-3">
+              {link.label}
+            </TextLink>
+          )}
         </div>
 
         {controls("-mb-1.5 mt-6 hidden md:flex")}

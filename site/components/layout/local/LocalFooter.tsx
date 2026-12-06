@@ -1,4 +1,6 @@
 import { Container } from "@/components/layout/Container";
+import { Icon } from "@/components/ui/Icon";
+import { PREFERENCES_LINK } from "@/components/layout/SiteFooter";
 import { InertLink } from "@/components/ui/InertLink";
 import { Logo } from "@/components/ui/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -14,7 +16,13 @@ function FooterLink({ link }: { link: LocalFooterGroup["links"][number] }) {
   return (
     <SmartLink href={link.href} className={LINK}>
       {link.label}
-      {link.external && <span className="sr-only"> {GROUP_SITE_SUFFIX}</span>}
+      {link.external && (
+        <>
+          <span className="sr-only"> {GROUP_SITE_SUFFIX}</span>
+          {/* Drawn as a small north-east arrow after the label */}
+          <Icon name="north_east" size={14} className="ml-2 align-[-2px] text-muted" />
+        </>
+      )}
     </SmartLink>
   );
 }
@@ -90,6 +98,11 @@ export function LocalFooter() {
                   <InertLink className={LINK}>{l}</InertLink>
                 </li>
               ))}
+              <li>
+                <SmartLink href={PREFERENCES_LINK.href} className={LINK}>
+                  {PREFERENCES_LINK.label}
+                </SmartLink>
+              </li>
             </ul>
           </div>
         </div>
@@ -102,6 +115,11 @@ export function LocalFooter() {
                 <InertLink className={LINK}>{l}</InertLink>
               </li>
             ))}
+            <li>
+              <SmartLink href={PREFERENCES_LINK.href} className={LINK}>
+                {PREFERENCES_LINK.label}
+              </SmartLink>
+            </li>
           </ul>
         </div>
       </Container>

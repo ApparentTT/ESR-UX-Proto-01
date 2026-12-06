@@ -17,10 +17,19 @@ export type EnquiryRoute = {
  * 14/1.5 description, then a Medium 14 link with a trailing icon. Equal fluid columns with a
  * 20px gap: 1 at 390, 2 at 768, 3 at 1024+ (the last row stays left-aligned).
  */
-export function EnquiryRoutes({ routes, headingLevel: H = "h2" }: { routes: EnquiryRoute[]; headingLevel?: "h2" | "h3" }) {
+export function EnquiryRoutes({
+  routes,
+  headingLevel: H = "h2",
+  cols = 3,
+}: {
+  routes: EnquiryRoute[];
+  headingLevel?: "h2" | "h3";
+  /** Columns from 1024: 3 (group, five routes) or 2 (local contact, four routes as 2 x 2) */
+  cols?: 2 | 3;
+}) {
   return (
     <Section bg="white" className="pb-12 md:pb-16 lg:pb-[72px]">
-      <ul className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+      <ul className={`grid gap-4 md:grid-cols-2 md:gap-5 ${cols === 3 ? "lg:grid-cols-3" : ""}`}>
         {routes.map((r) => (
           <li key={r.title} className="flex flex-col items-start gap-2.5 rounded-card bg-surface p-5 md:p-[26px]">
             <Icon name={r.icon} size={26} className="text-ink" />

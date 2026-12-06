@@ -3,7 +3,7 @@
 import { useId, useEffect, useRef } from "react";
 import { Section } from "@/components/ui/Section";
 import { T } from "@/components/ui/type";
-import { CheckboxField, InputField, RadioGroupField, SelectField, useValidatedForm, type FieldRule } from "./fields";
+import { CheckboxField, InputField, SelectField, useValidatedForm, type FieldRule } from "./fields";
 import { EnquirySuccess, ErrorSummary, SubmitButton, useEnquiryStatus } from "./FormConfirmation";
 import { EMAIL_INVALID, FORM_FIELD_COPY as COPY } from "./formPresets";
 import { JOB_ALERTS_FORM as F, JOB_ALERTS_INTRO as INTRO } from "@/data/site/pages/job-alerts";
@@ -17,8 +17,8 @@ const RULES: FieldRule[] = [
 /**
  * Job alerts sign-up, the whole top of /about/careers/job-alerts (Figma StayUpToDate_Vacancies 1590:9435,
  * mobile 1590:78286). White band: the page h1 (Medium 40) + 18/28 body on the left, the form on the right (two
- * equal columns), stacked below 1024. First/last name side by side from 768; Email, Market, Area of interest,
- * Frequency radios and consent full width. The shared enquiry states: error summary under the intro, ~1.2s
+ * equal columns), stacked below 1024. First/last name side by side from 768; Email, Market and consent full width
+ * (Area of interest and Frequency were removed in the Forms pass). The shared enquiry states: error summary under the intro, ~1.2s
  * "Sending", then the success card in place of the form. Nothing is sent.
  */
 export function JobAlertsForm({ id }: { id?: string }) {
@@ -75,15 +75,13 @@ export function JobAlertsForm({ id }: { id?: string }) {
               <InputField
                 name="email"
                 type="email"
-                label={COPY.email.label}
+                label={`${COPY.email.label} *`}
                 placeholder={COPY.email.placeholder}
                 autoComplete="email"
                 required
                 error={errors.email}
               />
               <SelectField name="market" label={F.market.label} placeholder={F.market.placeholder} options={F.market.options} />
-              <SelectField name="area" label={F.area.label} placeholder={F.area.placeholder} options={F.area.options} />
-              <RadioGroupField name="frequency" label={F.frequency.label} options={F.frequency.options} defaultValue={F.frequency.defaultValue} />
               <CheckboxField name="consent" label={F.consent} required error={errors.consent} />
             </fieldset>
             <div className="flex">

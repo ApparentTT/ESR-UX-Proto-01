@@ -21,6 +21,8 @@ export const JP = {
   about: "/jp/about",
   leadership: "/jp/leadership",
   propertyTours: "/jp/property-tours",
+  investors: "/jp/investors",
+  contact: "/jp/contact",
   /** ESR Japan property search: the first-visit page and the results */
   findProperties: "/properties",
   propertySearch: "/properties/search",
@@ -31,18 +33,18 @@ export const JP = {
 /** "Search entry / desktop" (1290:26943, 1290:31163) */
 export const JP_SEARCH_ENTRY: PropertySearchEntryProps = {
   title: "Find space for your business",
-  sub: "Search warehouses, business parks and data centres across Japan.",
+  sub: "Search industrial, logistics and office space across Japan.",
   placeholder: "Search by location",
   filtersLabel: "Filters",
   submitLabel: "Search",
   viewAll: { label: "View all properties", href: JP.findProperties },
 };
 
-/** "Invest with ESR" (HOME 1110:53529, PORT 1110:63967, PROP 1110:72392): the group Investors page */
+/** "Invest with ESR" (HOME 1110:53529, PORT 1110:63967, PROP 1110:72392): the local Investment management page */
 export const JP_INVEST: { title: string; body: string; cta: SplitBlockCta } = {
   title: "Invest with ESR",
   body: "[Description about Invest with ESR]",
-  cta: { label: "Learn more", href: "/investors" },
+  cta: { label: "Learn more", href: "/jp/investors" },
 };
 
 /** Newsletter form (PORT 1110:63968, PROP 1110:72394): no country field, as drawn */

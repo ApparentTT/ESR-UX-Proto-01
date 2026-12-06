@@ -14,6 +14,7 @@ import { mutedOn } from "./GroupLabel";
  * and the "View fund" arrow link. The whole card is the click target (stretched link).
  * Hover: border #D1D5DB, a soft shadow, the arrow nudges 2px.
  * Responsive: 1 column at 390, 2 + 1 from 768, 3-up from 1024.
+ * Also used for "Assets within the fund" on Adjacent infrastructure (surface band, no stats; `meta` is the description).
  */
 export type FundStat = { value: string; label: string };
 
@@ -21,6 +22,7 @@ export type FundCard = {
   name: string;
   /** "Strategy  ·  Region", verbatim (double spaces around the dot are kept) */
   meta: string;
+  /** Empty: no stats row */
   stats: FundStat[];
   cta: { label: string; href: string | null };
 };
@@ -60,14 +62,16 @@ export function FundCards({ title, sub, funds, bg = "white", id = "flagship-fund
             <div className="flex flex-1 flex-col gap-3 p-6 lg:p-7">
               <h3 className="text-[22px] font-medium leading-[1.45] text-ink lg:text-[24px]">{fund.name}</h3>
               <p className="whitespace-pre-wrap text-[15px] leading-[1.45] text-muted">{fund.meta}</p>
-              <dl className="flex flex-wrap gap-x-8 gap-y-3 py-2">
-                {fund.stats.map((s) => (
-                  <div key={s.label} className="flex flex-col-reverse gap-0.5">
-                    <dt className="text-[13px] leading-[1.45] text-muted">{s.label}</dt>
-                    <dd className="text-[22px] font-bold leading-[1.45] text-ink">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              {fund.stats.length > 0 && (
+                <dl className="flex flex-wrap gap-x-8 gap-y-3 py-2">
+                  {fund.stats.map((s) => (
+                    <div key={s.label} className="flex flex-col-reverse gap-0.5">
+                      <dt className="text-[13px] leading-[1.45] text-muted">{s.label}</dt>
+                      <dd className="text-[22px] font-bold leading-[1.45] text-ink">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <SmartLink
                 href={fund.cta.href}
                 className="mt-auto inline-flex items-center gap-2 self-start text-[15px] font-medium leading-[1.45] text-ink underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline"

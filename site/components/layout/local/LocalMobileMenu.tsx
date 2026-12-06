@@ -149,8 +149,8 @@ export function LocalMobileMenu({
           {view.level !== "market" && (
             <div className="flex shrink-0 gap-3 bg-white p-4 pb-[max(16px,env(safe-area-inset-bottom))]">
               <Link
-                href="/contact"
-                aria-current={pathname === "/contact" ? "page" : undefined}
+                href={LOCAL_SITE.contact}
+                aria-current={pathname === LOCAL_SITE.contact ? "page" : undefined}
                 className="inline-flex h-10 flex-1 items-center justify-center rounded-btn border border-body bg-body text-[16px] font-medium leading-5 text-white hover:bg-ink"
               >
                 {NAV_COPY.contact}
@@ -161,7 +161,9 @@ export function LocalMobileMenu({
                 onClick={() => go({ level: "market", back: view }, "[data-back]")}
                 className="inline-flex h-10 flex-1 items-center justify-center rounded-btn border border-body text-[14px] font-medium leading-5 text-body hover:bg-surface"
               >
-                {NAV_COPY.findMarket}
+                {/* Local Japan / mob 1998:71718: the market button reads the market's name */}
+                <span className="sr-only">{NAV_COPY.findMarket}: </span>
+                {LOCAL_SITE.market}
               </button>
             </div>
           )}
@@ -222,16 +224,27 @@ function SectionView({ section, onSubmitted }: { section: LocalSection; onSubmit
       {section.mobileTop?.map((b, i) => (
         <LocalMobileBlockView key={i} block={b} onSubmitted={onSubmitted} />
       ))}
-      <nav aria-label={section.label} className={section.mobileTop ? "border-t border-line" : undefined}>
-        {/* The group rows; a link to the ESR Group site is named so for screen readers */}
-        <SectionRows<LocalNavItem>
-          groups={section.groups}
-          row={(item, className) => <LinkRow item={item} className={className} suffix={item.external ? GROUP_SITE_SUFFIX : undefined} />}
-        />
-      </nav>
-      {section.mobile.map((b, i) => (
-        <LocalMobileBlockView key={i} block={b} onSubmitted={onSubmitted} />
-      ))}
+      {section.mobileReplacesRows ? (
+        // Our portfolio (1998:71718): the cards and the glance hold the page links
+        <nav aria-label={section.label} className="flex grow flex-col">
+          {section.mobile.map((b, i) => (
+            <LocalMobileBlockView key={i} block={b} onSubmitted={onSubmitted} />
+          ))}
+        </nav>
+      ) : (
+        <>
+          <nav aria-label={section.label} className={section.mobileTop ? "border-t border-line" : undefined}>
+            {/* The group rows; a link to the ESR Group site is named so for screen readers */}
+            <SectionRows<LocalNavItem>
+              groups={section.groups}
+              row={(item, className) => <LinkRow item={item} className={className} suffix={item.external ? GROUP_SITE_SUFFIX : undefined} />}
+            />
+          </nav>
+          {section.mobile.map((b, i) => (
+            <LocalMobileBlockView key={i} block={b} onSubmitted={onSubmitted} />
+          ))}
+        </>
+      )}
     </>
   );
 }
@@ -239,8 +252,8 @@ function SectionView({ section, onSubmitted }: { section: LocalSection; onSubmit
 function LocalMobileBlockView({ block, onSubmitted }: { block: LocalMobileBlock; onSubmitted: () => void }) {
   switch (block.type) {
     case "propertySearch":
-      // 718:853: 25 from the header, 19 / 32 side insets (339 wide at 390), the rows 41 below
-      return <PropertySearchForm block={block} onSubmitted={onSubmitted} className="pb-[41px] pl-[19px] pr-8 pt-[25px]" />;
+      // 1998:71718: 16 in at each side, the cards 24 below
+      return <PropertySearchForm block={block} onSubmitted={onSubmitted} className="px-4 pb-4 pt-4" compact />;
     case "funds":
       return <FundsPanel block={block} />;
     default:
