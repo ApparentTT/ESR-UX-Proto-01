@@ -31,6 +31,11 @@ export type PropertyCardData = {
   href?: string | null;
   /** Link label at the bottom; defaults to "Explore" */
   cta?: string;
+  /**
+   * Optional "Enquire →" link beside Explore (South Korea "Enquire direct from property card", Figma 1806:22499).
+   * With it, the title carries the card link (stretched over the card) so the two links are not nested.
+   */
+  enquire?: { label: string; href: string | null };
 };
 
 /**
@@ -48,10 +53,12 @@ export function PropertyCard({
   size,
   href = null,
   cta = "Explore",
+  enquire,
   headingLevel: H = "h3",
   className = "",
 }: PropertyCardData & { headingLevel?: "h2" | "h3" | "h4"; className?: string }) {
   const chips = propertyCardTags({ country, status, tags });
+  if (enquire) return <PropertyCardWithEnquire {...{ chips, title, type, size, href, cta, enquire, H, className }} />;
   return (
     <SmartLink
       href={href}
@@ -83,5 +90,70 @@ export function PropertyCard({
         </span>
       </span>
     </SmartLink>
+  );
+}
+
+const LINK = "inline-flex items-center gap-3 text-[13px] font-bold leading-5 text-[#393939] underline underline-offset-2";
+
+/**
+ * The card with Explore and Enquire side by side (1806:22499: 66px apart at 1440). The title link is stretched over
+ * the whole card (after: overlay), so a click anywhere still opens the property; Enquire sits above it.
+ */
+function PropertyCardWithEnquire({
+  chips,
+  title,
+  type,
+  size,
+  href,
+  cta,
+  enquire,
+  H,
+  className,
+}: {
+  chips: string[];
+  title: string;
+  type: string;
+  size: string;
+  href: string | null;
+  cta: string;
+  enquire: { label: string; href: string | null };
+  H: "h2" | "h3" | "h4";
+  className: string;
+}) {
+  return (
+    <article className={`group relative flex h-full flex-col justify-between gap-6 rounded-control border border-muted bg-surface p-5 transition-colors hover:border-ink lg:p-6 ${className}`}>
+      <span className="flex flex-wrap gap-2">
+        {chips.map((t) => (
+          <Tag key={t} size="sm">
+            {t}
+          </Tag>
+        ))}
+      </span>
+      <span className="flex flex-col gap-6">
+        <span className="flex flex-col gap-1.5">
+          <H className="text-[18px] font-bold leading-7 text-ink lg:text-[20px] lg:leading-8">
+            <SmartLink href={href} className="underline-offset-4 after:absolute after:inset-0 after:rounded-control after:content-[''] group-hover:underline">
+              {title}
+            </SmartLink>
+          </H>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[15px] font-medium leading-[1.2] tracking-[-0.02em] text-ink lg:text-[16px]">
+            <span>{type}</span>
+            <span aria-hidden="true">·</span>
+            <span>{size}</span>
+          </span>
+        </span>
+        <span className="flex flex-wrap items-center gap-x-10 gap-y-3 lg:gap-x-[66px]">
+          <span aria-hidden="true" className={LINK}>
+            {cta}
+            <Icon name="arrow_forward" size={18} className="transition-transform group-hover:translate-x-1" />
+          </span>
+          <SmartLink href={enquire.href} className={`${LINK} relative z-[1] hover:text-ink`}>
+            {enquire.label}
+            <span className="sr-only">{` about ${title}`}</span>
+            <Icon name="arrow_forward" size={18} />
+          </SmartLink>
+        </span>
+      </span>
+    </article>
   );
 }

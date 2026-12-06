@@ -69,6 +69,7 @@ export function ShareMenu({
   buttonClassName,
   labelClassName,
   className = "",
+  channels,
 }: {
   title: string;
   /** Email body text before the link (optional) */
@@ -83,7 +84,14 @@ export function ShareMenu({
   labelClassName?: string;
   /** Wrapper classes */
   className?: string;
+  /**
+   * Which channels to offer after Copy link and Email (news articles). Omit for all of them. With it, a missing key
+   * is hidden and "mobile" shows the channel below 768px only.
+   */
+  channels?: Partial<Record<"linkedin" | "x" | "line" | "wechat", true | "mobile">>;
 }) {
+  const show = (key: string) => (channels ? (channels as Record<string, true | "mobile" | undefined>)[key] : true);
+  const liClass = (key: string) => (show(key) === "mobile" ? "md:hidden" : undefined);
   const { open, setOpen, close, wrapRef, buttonRef, onPanelKeyDown } = usePopover();
   const panelId = useId();
   const wechatTitleId = useId();
@@ -150,7 +158,7 @@ export function ShareMenu({
     },
     { key: "x", label: copy.x, href: `https://x.com/intent/tweet?url=${enc(url)}&text=${enc(title)}`, icon: <XMark />, external: true },
     { key: "line", label: copy.line, href: `https://social-plugins.line.me/lineit/share?url=${enc(url)}`, icon: <Icon name="chat" size={18} />, external: true },
-  ];
+  ].filter((l) => l.key === "email" || show(l.key));
 
   return (
     <div ref={wrapRef} className={`relative shrink-0 ${className}`}>
@@ -175,7 +183,7 @@ export function ShareMenu({
               </button>
             </li>
             {links.map((l) => (
-              <li key={l.key}>
+              <li key={l.key} className={liClass(l.key)}>
                 <a
                   href={l.href}
                   data-popover-item
@@ -192,22 +200,24 @@ export function ShareMenu({
                 </a>
               </li>
             ))}
-            <li>
-              <button
-                ref={wechatRef}
-                type="button"
-                data-popover-item
-                onClick={() => showView("wechat")}
-                className={PANEL_ITEM}
-              >
-                {/* The footer's WeChat glyph (SOCIAL_LINKS) */}
-                <span className="inline-flex size-[18px] items-center justify-center">
-                  <SocialIcon brand="telegram" size={16} />
-                </span>
-                <span className="flex-1">{copy.wechat}</span>
-                <Icon name="chevron_right" size={18} className="text-muted" />
-              </button>
-            </li>
+            {show("wechat") && (
+              <li className={liClass("wechat")}>
+                <button
+                  ref={wechatRef}
+                  type="button"
+                  data-popover-item
+                  onClick={() => showView("wechat")}
+                  className={PANEL_ITEM}
+                >
+                  {/* The footer's WeChat glyph (SOCIAL_LINKS) */}
+                  <span className="inline-flex size-[18px] items-center justify-center">
+                    <SocialIcon brand="telegram" size={16} />
+                  </span>
+                  <span className="flex-1">{copy.wechat}</span>
+                  <Icon name="chevron_right" size={18} className="text-muted" />
+                </button>
+              </li>
+            )}
           </ul>
         ) : (
           <div role="group" aria-labelledby={wechatTitleId} className="px-2 pb-3 pt-1">

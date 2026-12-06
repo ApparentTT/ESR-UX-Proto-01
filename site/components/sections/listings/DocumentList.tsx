@@ -13,8 +13,10 @@ export type DocumentListProps = {
    * rows "name ······ PDF" (the PDF label is the link).
    * downloadRows (CGOV §3 "Documents"): Bold 40 title, 3 columns of divider-separated rows, each row a
    * whole-row link "name · PDF · download icon".
+   * singleRows (SGOV "Policies" 2188:43881): Bold 32 title, muted sub, one full-width list of
+   * divider-separated whole-row links "name · PDF · download icon" (group labels are not shown).
    */
-  variant: "dottedLeader" | "downloadRows";
+  variant: "dottedLeader" | "downloadRows" | "singleRows";
   title: string;
   sub?: string;
   groups: DocumentGroup[];
@@ -66,6 +68,33 @@ export function DocumentList({ variant, title, sub, groups, format = "PDF", foot
     );
 
   const muted = bg === "white" ? "text-muted" : "text-muted-surface";
+  if (variant === "singleRows")
+    return (
+      <Section bg={bg} id={id} aria-labelledby={headingId} className={PAD.data} containerClassName="flex flex-col gap-5 lg:gap-8">
+        <div className="flex flex-col gap-2">
+          <h2 id={headingId} className="text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-ink lg:text-[32px]">
+            {title}
+          </h2>
+          {sub && <p className={`text-[15px] leading-6 lg:text-[16px] ${muted}`}>{sub}</p>}
+        </div>
+        <ul role="list">
+          {groups.flatMap((g) => g.documents).map((d) => (
+            <li key={d.name} className="border-b border-line">
+              <SmartLink
+                href={d.href}
+                aria-label={`Download ${d.name} ${format}`}
+                className="group focus-inset flex min-h-14 items-center gap-3 py-4 transition-colors hover:bg-surface"
+              >
+                <span className="flex-1 text-[15px] leading-[1.45] text-ink underline-offset-4 group-hover:underline lg:text-[16px]">{d.name}</span>{" "}
+                <span className={`shrink-0 text-[12px] leading-[1.45] underline underline-offset-2 md:no-underline ${muted}`}>{format}</span>{" "}
+                <Icon name="download" size={20} className="text-ink" />
+              </SmartLink>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    );
+
   return (
     <Section bg={bg} id={id} aria-labelledby={headingId} className={PAD.data} containerClassName="flex flex-col gap-8 lg:gap-9">
       <div className="flex flex-col gap-2.5">

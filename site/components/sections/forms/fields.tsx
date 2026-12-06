@@ -1,7 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
+import { PREFERENCE_CENTRE_HREF, PREFERENCE_CENTRE_LINK_TEXT } from "./formPresets";
+import { siteMarket } from "./preferenceStore";
 
 /**
  * Validating field controls for the prototype forms (inventory A8), shared by FormBlock (B18)
@@ -236,6 +240,104 @@ export function CheckboxField({
           {error}
         </FieldError>
       )}
+    </div>
+  );
+}
+
+/**
+ * Opt-in copy with its "Preference centre" words linked to /preferences (with ?market=japan from the Japan
+ * pages, so that market shows as the local one). Text without those words renders as is.
+ */
+export function OptInCopy({ text }: { text: string }) {
+  const pathname = usePathname();
+  const i = text.indexOf(PREFERENCE_CENTRE_LINK_TEXT);
+  if (i < 0) return <>{text}</>;
+  const href = siteMarket(pathname) === "japan" ? `${PREFERENCE_CENTRE_HREF}?market=japan` : PREFERENCE_CENTRE_HREF;
+  return (
+    <>
+      {text.slice(0, i)}
+      <Link href={href} className="underline underline-offset-2 hover:text-ink">
+        {PREFERENCE_CENTRE_LINK_TEXT}
+      </Link>
+      {text.slice(i + PREFERENCE_CENTRE_LINK_TEXT.length)}
+    </>
+  );
+}
+
+const PDF_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * CV upload (Careers enquiry, Figma 1185:19331): a form-family box with the drawn hint ("Upload your CV · PDF,
+ * max 5MB") and an "upload_file" icon that opens the file picker (PDF only). A chosen file shows its name and a
+ * Remove button. A file that is not a PDF, or over 5MB, is rejected with a field error. Optional; nothing is sent.
+ */
+export function FileField({
+  label,
+  name,
+  placeholder,
+  className = "",
+}: { label: string; name: string; placeholder: string; className?: string }) {
+  const id = useId();
+  const errId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return setFile(null);
+    const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+    const err = !pdf ? "Upload your CV as a PDF" : f.size > PDF_MAX_BYTES ? "Your CV must be 5MB or smaller" : null;
+    setError(err);
+    if (err) {
+      e.target.value = "";
+      setFile(null);
+    } else setFile(f.name);
+  };
+  const remove = () => {
+    if (input.current) input.current.value = "";
+    setFile(null);
+    setError(null);
+    input.current?.focus();
+  };
+
+  return (
+    <div className={`flex flex-col gap-1 ${className}`}>
+      <label htmlFor={id} className={labelCls("form", !!error)}>
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          ref={input}
+          id={id}
+          name={name}
+          type="file"
+          accept="application/pdf,.pdf"
+          onChange={onChange}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errId : hintId}
+          className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0 disabled:cursor-default"
+        />
+        <div
+          className={`${controlCls("form", !!error)} flex h-12 items-center gap-2 pr-3 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink`}
+        >
+          <span id={hintId} className={`min-w-0 flex-1 truncate ${file ? "text-ink" : "text-muted"}`}>
+            {file ?? placeholder}
+          </span>
+          {!file && <Icon name="upload_file" size={20} className="shrink-0 text-ink" />}
+        </div>
+        {file && (
+          <button
+            type="button"
+            onClick={remove}
+            className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-btn px-2 py-1 text-[13px] font-medium text-ink underline underline-offset-2 hover:bg-surface"
+          >
+            Remove<span className="sr-only"> {file}</span>
+          </button>
+        )}
+      </div>
+      {error && <FieldError id={errId}>{error}</FieldError>}
     </div>
   );
 }

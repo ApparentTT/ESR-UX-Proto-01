@@ -56,7 +56,7 @@ export function usePopover(): {
 
   const onPanelKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-popover-item]"));
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("[data-popover-item]")).filter((el) => el.getClientRects().length > 0);
     if (!items.length) return;
     e.preventDefault();
     const i = items.indexOf(document.activeElement as HTMLElement);

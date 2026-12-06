@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LocalPageShell } from "@/components/layout/local/LocalPageShell";
 import { PageIntro } from "@/components/sections/PageIntro";
-import { LeaderList } from "@/components/sections/blocks/LeaderList";
+import { LeaderCards } from "@/components/sections/blocks/LeaderCards";
 import { InfoCardSection } from "@/components/sections/infocards/InfoCardSection";
 import { MarketCtaStrip } from "@/components/sections/news/MarketCtaStrip";
 import { LEAD_REITS } from "@/data/site/reitInfo";
@@ -14,10 +14,8 @@ export default function JapanLeadershipPage() {
   return (
     <LocalPageShell>
       <PageIntro variant="display" subSize={20} pb="md" title={JP_LEAD_INTRO.title} body={JP_LEAD_INTRO.body} />
-      {/* "Japan leadership": 4 leaders, lines between rows; LinkedIn is inert */}
-      <div className="lg:pt-6 [&_h2]:border-t-0">
-        <LeaderList leaders={JP_LEADERS} divided />
-      </div>
+      {/* "Japan leadership" (1918:397): 4 leader cards with a short bio; "Read full bio" opens the bio drawer */}
+      <LeaderCards groups={[{ title: JP_LEADERS[0]?.group, leaders: JP_LEADERS }]} showSummary className="pt-8 lg:pt-16" />
       {/* "Group leadership" promo → group Our leadership */}
       <MarketCtaStrip
         market="ESR group"

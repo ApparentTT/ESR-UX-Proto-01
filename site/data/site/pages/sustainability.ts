@@ -6,13 +6,12 @@
  * Section data (pillar and governance cards, targets, proof points, news cards, case-study listing,
  * past disclosures, policies) lives in the data modules of each component family.
  */
-import type { FeatureBandAction } from "@/components/sections/blocks/FeatureBand";
+import type { DataPackDownloadProps } from "@/components/sections/listings/DataPackDownload";
 import type { SplitBlockCta } from "@/components/sections/blocks/SplitBlock";
 import type { NewsCardData } from "@/components/sections/cards/NewsCard";
 
 type Intro = { title: string; body: string };
 type Split = { title: string; body: string; cta: SplitBlockCta };
-type Band = { title: string; body: string; actions: FeatureBandAction[] };
 
 /* ---------- /sustainability (SUS) ---------- */
 
@@ -23,7 +22,7 @@ export const SUS_INTRO: Intro = {
 };
 
 /** SUS §3a */
-export const SUS_PILLARS_HEADING = "Strategic pillars";
+export const SUS_PILLARS_HEADING = "Sustainability objectives";
 
 /** SUS §5a */
 export const SUS_PROOF_POINTS_HEADING = {
@@ -48,7 +47,7 @@ export const SUS_STORIES = {
   },
   cards: [
     { date: "12 June 2026", meta: "Case study  ·  Australia", title: "Powering Upparel’s next chapter with a logistics facility built to scale", href: "/sustainability/case-studies" },
-    { date: "28 May 2026", meta: "Case study  ·  Australia", title: "Delivering EV infrastructure in new developments", href: "/sustainability/case-studies" },
+    { date: "28 May 2026", meta: "Case study  ·  Australia", title: "Delivering EV infrastructure in new Development", href: "/sustainability/case-studies" },
     { date: "14 May 2026", meta: "Case study  ·  Australia", title: "Woody Meadows bringing new life into industrial and logistics facilities", href: "/sustainability/case-studies" },
     { date: "30 April 2026", meta: "Case study  ·  Australia", title: "Pollinating change through our industrial facilities", href: "/sustainability/case-studies" },
   ] satisfies NewsCardData[],
@@ -77,15 +76,15 @@ export const SGOV_INTRO: Intro = {
   body: "Our approach to sustainability is set at board level and managed through the business, with the disclosures, reports and policies that sit behind it published here.",
 };
 
-/** SGOV §5 ("Download the report" is inert: no PDF exists in the prototype) */
-export const SGOV_DISCLOSURE: Band = {
-  title: "Disclosure 2026",
-  body: "Our most recent disclosure, covering performance against targets, assurance and the year ahead.",
-  actions: [{ label: "Download the report", href: null }],
+/** SGOV "Sustainability data" (947:29811). "Download data pack" is inert: no file exists in the prototype. */
+export const SGOV_DATA_PACK: DataPackDownloadProps = {
+  title: "Sustainability data",
+  sub: "Download our latest ESG data. Earlier reports and disclosures are available on request.",
+  icon: "table_view",
+  name: "2025 ESG data pack",
+  description: "Environmental, social and governance data for the 2025 reporting year. XLSX, X MB",
+  action: { label: "Download data pack", href: null },
 };
-
-/** SGOV §6 anchor: the §5 arrow smooth-scrolls here */
-export const SGOV_PAST_DISCLOSURES_ID = "past-disclosures";
 
 /** SGOV §8 */
 export const SGOV_SUSTAINABILITY: Split = {

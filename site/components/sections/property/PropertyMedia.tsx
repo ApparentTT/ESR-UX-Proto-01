@@ -13,8 +13,18 @@ import { PropertyGallery, type GalleryCopy, type GalleryStart } from "./Property
  * "Show all photos" opens the gallery grid; the hero and the two images open the lightbox at their photo
  * (photos 1 to 3). The video is a placeholder: its play button is an inert link (the "not part of the prototype"
  * notice). Focus returns to the control that opened the gallery when it closes.
+ * "Media links" (1507:52114) under the photos: Watch flythrough, Virtual tour and Visit estate website, outline
+ * buttons (white, line border, radius 6, Medium 15, icon) 12 apart; they wrap at 390 (24px sides).
  */
-export function PropertyMedia({ gallery, name }: { gallery: GalleryCopy; name: string }) {
+export function PropertyMedia({
+  gallery,
+  name,
+  links = [],
+}: {
+  gallery: GalleryCopy;
+  name: string;
+  links?: { label: string; icon: string; href: string | null }[];
+}) {
   const [start, setStart] = useState<GalleryStart | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const total = gallery.photos.length;
@@ -75,6 +85,21 @@ export function PropertyMedia({ gallery, name }: { gallery: GalleryCopy; name: s
           {showAll("bottom-3 right-2.5 hidden md:inline-flex")}
         </div>
       </div>
+      {links.length > 0 && (
+        <ul aria-label={`Media: ${name}`} className="mt-3 flex flex-wrap gap-2.5 px-6 md:mt-2 md:gap-3 md:px-0">
+          {links.map((l) => (
+            <li key={l.label}>
+              <SmartLink
+                href={l.href}
+                className="inline-flex min-h-[48px] items-center gap-2.5 rounded-btn border border-line bg-white px-4 py-3 text-[14px] font-medium leading-[1.5] text-ink transition-colors hover:border-ink md:min-h-[53px] md:px-5 md:text-[15px]"
+              >
+                <Icon name={l.icon} size={18} />
+                {l.label}
+              </SmartLink>
+            </li>
+          ))}
+        </ul>
+      )}
       {start && <PropertyGallery copy={gallery} name={name} start={start} onClose={close} />}
     </div>
   );

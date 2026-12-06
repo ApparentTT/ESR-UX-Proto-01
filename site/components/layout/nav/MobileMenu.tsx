@@ -13,10 +13,16 @@ import {
   MARKET_PANEL,
   NAV_COPY,
   NAV_MARKETS,
+  NAV_REGIONS,
   NAV_SECTIONS,
+  marketsIn,
   type CaseStudiesBlock,
   type ChipsBlock,
   type MobileBlock,
+  type MobileGlanceBlock,
+  type NavRegion,
+  type PortfolioCard,
+  type PortfolioCardsBlock,
   type MobileLatestBlock,
   type MobileStripBlock,
   type NavGroup,
@@ -224,28 +230,46 @@ export function BackRow({ label, onBack }: { label: string; onBack: () => void }
 }
 
 /**
- * The language row in the pinned bar (group site): the language icon, then the four group languages as links
- * (English, the site being viewed, Bold; the others are not part of the prototype).
+ * The language row in the pinned bar (group site, Group_Portfolio_mob): the language icon, "Language" and the
+ * current language with a chevron; it opens the four group languages, each named in its own language
+ * (English, the site being viewed, Bold with a check; the others are not part of the prototype).
  */
 function LanguageRow() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  const current = GROUP_LANGUAGES.find((l) => l.current) ?? GROUP_LANGUAGES[0];
   return (
-    <nav aria-label={LANGUAGE_COPY.label} className="flex items-center gap-3 border-t border-line px-4 pt-3">
-      <Icon name={LANGUAGE_COPY.icon} size={20} className="text-ink" />
-      <ul className="flex flex-wrap items-center gap-x-4 text-[14px] leading-5">
-        {GROUP_LANGUAGES.map((l) => (
-          <li key={l.text}>
-            <SmartLink
-              href={l.current ? pathname : null}
-              hrefLang={l.hrefLang}
-              aria-current={l.current ? "true" : undefined}
-              className={`inline-flex min-h-10 items-center decoration-1 underline-offset-[3px] hover:text-ink hover:underline ${l.current ? "font-bold text-ink underline" : "font-medium text-body"}`}
-            >
-              {l.text}
-            </SmartLink>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label={LANGUAGE_COPY.label} className="border-t border-line">
+      {open && (
+        <ul id={listId} className="anim-pop border-b border-line py-1">
+          {GROUP_LANGUAGES.map((l) => (
+            <li key={l.code}>
+              <SmartLink
+                href={l.current ? pathname : null}
+                hrefLang={l.hrefLang}
+                aria-current={l.current ? "true" : undefined}
+                className={`focus-inset flex min-h-10 items-center justify-between px-4 pl-12 text-[14px] leading-5 hover:bg-surface ${l.current ? "font-bold text-ink" : "font-medium text-body"}`}
+              >
+                <span lang={l.lang}>{l.text}</span>
+                {l.current && <Icon name="check" size={18} className="text-ink" />}
+              </SmartLink>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((o) => !o)}
+        className="focus-inset flex h-12 w-full items-center gap-3 px-4 text-left text-[14px] leading-5 text-body hover:bg-surface"
+      >
+        <Icon name={LANGUAGE_COPY.icon} size={20} className="text-ink" />
+        <span className="flex-1 font-medium">{LANGUAGE_COPY.label}</span>
+        <span lang={current.lang}>{current.text}</span>
+        <Icon name="keyboard_arrow_down" size={20} className={`text-ink transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
     </nav>
   );
 }
@@ -329,13 +353,164 @@ export function SectionRows<T extends NavItem>({ groups, row }: { groups: (Omit<
 function SectionView({ section }: { section: NavSection }) {
   return (
     <>
-      <nav aria-label={section.label}>
-        <SectionRows groups={section.groups} row={(item, className) => <LinkRow item={item} className={className} />} />
-      </nav>
-      {section.mobile.map((b, i) => (
-        <MobileBlockView key={i} block={b} />
-      ))}
+      {!section.mobileReplacesRows && (
+        <nav aria-label={section.label}>
+          <SectionRows groups={section.groups} row={(item, className) => <LinkRow item={item} className={className} />} />
+        </nav>
+      )}
+      {section.mobileReplacesRows ? (
+        <nav aria-label={section.label} className="flex grow flex-col">
+          {section.mobile.map((b, i) => (
+            <MobileBlockView key={i} block={b} />
+          ))}
+        </nav>
+      ) : (
+        section.mobile.map((b, i) => <MobileBlockView key={i} block={b} />)
+      )}
     </>
+  );
+}
+
+/** One linked card (mobile Our portfolio): icon, Bold title, text and figures, arrow (open_in_new for its own website). */
+function CardLink({ item, className, white }: { item: PortfolioCard & { external?: boolean }; className?: string; white?: boolean }) {
+  const pathname = usePathname();
+  const current = isCurrentChild(item.href, pathname);
+  const after = item.offsite ? NAV_COPY.offsite : item.external ? "(ESR Group site)" : undefined;
+  return (
+    <SmartLink
+      href={item.href}
+      {...(item.offsite && item.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      aria-current={current ? "page" : undefined}
+      className={`focus-inset group flex items-center gap-4 rounded-[8px] ${white ? "bg-white px-4 py-3 hover:shadow-[0_0_0_1px_var(--color-line)]" : "bg-surface py-4 pl-4 pr-6 hover:bg-line/50"} ${className ?? ""}`}
+    >
+      {item.icon && !white && <Icon name={item.icon} size={24} opsz={24} className="text-ink" />}
+      <span className="min-w-0 flex-1">
+        <span className={`block text-[15px] font-bold leading-5 text-ink ${current ? "underline underline-offset-[3px]" : ""}`}>{item.title}</span>
+        <span className={`block ${ROW_TEXT}`}>{item.text}</span>
+        {item.meta && <span className="block whitespace-pre-wrap text-[12px] leading-[18px] text-muted">{item.meta.replace(/ {2}· {2}/g, " · ")}</span>}
+        {after && <span className="sr-only"> {after}</span>}
+      </span>
+      <Icon
+        name={item.offsite || item.external ? "open_in_new" : "arrow_forward"}
+        size={20}
+        className="text-ink transition-transform group-hover:translate-x-0.5"
+      />
+    </SmartLink>
+  );
+}
+
+/**
+ * Our portfolio's cards (Group / mob 1998:71397, Local Japan / mob 1998:71718): the overview row, then grey
+ * cards 16 in, 12 apart: Industrial and logistics (not a link) over its white Properties and Developments
+ * cards, Data centres, and Adjacent infrastructure. Exported for the local mobile menu.
+ */
+export function PortfolioCardsView({ block }: { block: PortfolioCardsBlock }) {
+  const { lead, group, cards } = block;
+  return (
+    <div className="pb-6 pt-2">
+      <CardLink item={lead} className="!bg-transparent !py-5 hover:!bg-surface" />
+      <ul className="flex flex-col gap-3 px-4">
+        <li className="rounded-[8px] bg-surface p-4">
+          <div className="flex gap-4">
+            <Icon name={group.icon} size={24} opsz={24} className="text-ink" />
+            <div className="min-w-0">
+              <p className="text-[15px] font-bold leading-5 text-ink">{group.title}</p>
+              <p className={ROW_TEXT}>{group.text}</p>
+              <p className="text-[12px] leading-[18px] text-muted">{group.meta.replace(/ {2}· {2}/g, " · ")}</p>
+            </div>
+          </div>
+          <ul aria-label={group.title} className="mt-3 flex flex-col gap-3">
+            {group.children.map((c) => (
+              <li key={c.title}>
+                <CardLink item={c} white />
+              </li>
+            ))}
+          </ul>
+        </li>
+        {cards.map((c) => (
+          <li key={c.title}>
+            <CardLink item={c} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * "Browse properties by region" (Group / mob 1998:71397): Asia, Oceania and Middle East as dropdown chips;
+ * a chip opens its markets under the row, and choosing one shows "ESR at a glance: {market}" with that
+ * market's figures (again, or closing the region, returns to the group's). Then "ESR at a glance" in three
+ * columns. Without regionsHeading (the local menu) only the stats and the link. Exported for the local mobile menu.
+ */
+export function GlanceStatsView({ block }: { block: MobileGlanceBlock }) {
+  const uid = useId();
+  const [region, setRegion] = useState<NavRegion | null>(null);
+  const [market, setMarket] = useState<string | null>(null);
+  const chip = "focus-inset inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full border px-3.5 text-[14px] leading-5";
+  return (
+    <div className="px-4 pb-6">
+      {block.regionsHeading && (
+        <>
+          <p id={`${uid}-r`} className="text-[14px] font-bold leading-5 text-ink">
+            {block.regionsHeading}
+          </p>
+          <ul aria-labelledby={`${uid}-r`} className="mt-3 flex flex-wrap gap-2">
+            {NAV_REGIONS.map((r) => (
+              <li key={r}>
+                <button
+                  type="button"
+                  aria-expanded={region === r}
+                  aria-controls={`${uid}-m`}
+                  onClick={() => {
+                    setRegion(region === r ? null : r);
+                    setMarket(null);
+                  }}
+                  className={`${chip} ${region === r ? "border-ink bg-ink text-white" : "border-line text-body hover:border-ink"}`}
+                >
+                  {r}
+                  <Icon name="keyboard_arrow_down" size={18} className={`transition-transform ${region === r ? "rotate-180" : ""}`} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div id={`${uid}-m`}>
+            {region && (
+              <ul aria-label={region} className="anim-pop mt-2 flex flex-wrap gap-2 rounded-[8px] bg-surface p-2">
+                {marketsIn(region).map((m) => (
+                  <li key={m}>
+                    <button
+                      type="button"
+                      aria-pressed={market === m}
+                      onClick={() => setMarket(market === m ? null : m)}
+                      className={`focus-inset flex h-8 items-center rounded-full border px-3 text-[13px] leading-[18px] ${market === m ? "border-muted-surface bg-muted-surface text-white" : "border-line bg-white text-body hover:border-ink"}`}
+                    >
+                      {m}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+      <div aria-live="polite" className={block.regionsHeading ? "mt-5" : "mt-2"}>
+        <p className="text-[11px] font-bold leading-5 text-body">{market ? `${block.heading}: ${market}` : block.heading}</p>
+        <dl className="mt-1.5 grid grid-cols-3 gap-x-3">
+          {((market && block.marketStats) || block.stats).map((s) => (
+            <div key={s.label} className="flex flex-col-reverse justify-end">
+              <dt className="text-[11px] leading-4 text-body">{s.label}</dt>
+              <dd className="whitespace-nowrap text-[clamp(16px,5vw,18px)] font-bold leading-6 text-body">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {block.link && (
+        <div className="mt-6 flex">
+          <ExploreLink href={block.link.href} label={block.link.label} external={block.link.external} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -352,6 +527,10 @@ export function MobileBlockView({ block }: { block: MobileBlock }) {
       return <PeopleView block={block} />;
     case "strip":
       return <StripView block={block} />;
+    case "portfolioCards":
+      return <PortfolioCardsView block={block} />;
+    case "glanceStats":
+      return <GlanceStatsView block={block} />;
   }
 }
 
@@ -564,7 +743,7 @@ function MarketList() {
       <div className="mt-3">
         <MarketColumns labelledBy={uid} columns={1}>
           {NAV_MARKETS.map((m) => (
-            <MarketRow key={m.name} name={m.name} languages={m.languages} />
+            <MarketRow key={m.name} name={m.marketName ?? m.name} languages={m.languages} />
           ))}
         </MarketColumns>
       </div>

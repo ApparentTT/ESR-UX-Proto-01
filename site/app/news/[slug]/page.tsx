@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /**
  * /news/[slug]: News and insights detail, Figma Primary wireframes section "News and insights detail page"
- * (1508:33350): "News detail_Group" 1508:34602 (1440) and "News detail_Group / mob" 1519:36767 (390). Every group
+ * (1508:33350): "News detail_Group" 1604:9767 (1440) and "News detail_Group / mob" 1604:9769 (390). Every group
  * article shares the drawn body; the title, date and tags are the card's. The drawn article itself is at
  * /news/esr-announces-strategic-expansion-into-the-middle-east. Header active item: News and insights.
  */

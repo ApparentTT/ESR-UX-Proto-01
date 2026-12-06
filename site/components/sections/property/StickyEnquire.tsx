@@ -8,7 +8,14 @@ import { DownloadLinks, DownloadsMenu } from "./Downloads";
 import { SavePdfButton } from "./SavePdfButton";
 import { ShareMenu, type ShareCopy } from "./ShareMenu";
 
-export type StickyBarCopy = { cta: string; savePdf: string; downloads: { label: string; files: string[] }; share: ShareCopy };
+export type StickyBarCopy = {
+  cta: string;
+  savePdf: string;
+  downloads: { label: string; files: string[] };
+  share: ShareCopy;
+  /** Share channels (see ShareMenu `channels`) */
+  shareChannels?: React.ComponentProps<typeof ShareMenu>["channels"];
+};
 
 const ENQUIRE = "inline-flex shrink-0 items-center justify-center gap-2 rounded-btn bg-ink px-6 text-[15px] font-medium leading-[1.45] text-white transition-colors hover:bg-black";
 
@@ -79,7 +86,7 @@ export function StickyEnquire({ name, shareText, copy }: { name: string; shareTe
         className="flex h-[72px] items-center gap-2 pl-[max(1.5rem,env(safe-area-inset-left))] pr-[max(1.5rem,env(safe-area-inset-right))] md:hidden"
       >
         {enquire("h-12 min-w-0 flex-1")}
-        <ShareMenu title={shareTitle} text={shareText} copy={copy.share} variant="icon" panelClassName="bottom-full right-0 mb-3" />
+        <ShareMenu title={shareTitle} text={shareText} copy={copy.share} channels={copy.shareChannels} variant="icon" panelClassName="bottom-full right-0 mb-3" />
         <SavePdfButton label={copy.savePdf} variant="icon" />
         <DownloadsMenu label={copy.downloads.label} files={copy.downloads.files} property={name} panelClassName="bottom-full right-0 mb-3" />
       </div>
@@ -87,7 +94,7 @@ export function StickyEnquire({ name, shareText, copy }: { name: string; shareTe
       {/* 768+ */}
       <div className="mx-auto hidden h-16 max-w-(--page-max) items-center gap-1 px-10 md:flex lg:px-20">
         <p className="mr-3 min-w-0 flex-1 truncate text-[16px] font-medium tracking-[-0.02em] text-ink">{name}</p>
-        <ShareMenu title={shareTitle} text={shareText} copy={copy.share} variant="compact" panelClassName="right-0" />
+        <ShareMenu title={shareTitle} text={shareText} copy={copy.share} channels={copy.shareChannels} variant="compact" panelClassName="right-0" />
         <SavePdfButton label={copy.savePdf} variant="compact" />
         <div className="xl:hidden">
           <DownloadsMenu label={copy.downloads.label} files={copy.downloads.files} property={name} compact panelClassName="right-0 mt-2" />

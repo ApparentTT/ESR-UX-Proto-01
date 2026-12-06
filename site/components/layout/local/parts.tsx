@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { SmartLink } from "@/components/ui/SmartLink";
 import { ExploreLink } from "@/components/layout/nav/parts";
 import type { PropertySearchBlock } from "@/config/local-nav";
 
@@ -15,12 +16,25 @@ export function LocalExploreLink(props: { href: string | null; context?: string;
 }
 
 /**
- * "Find available property" (Our portfolio, desktop 672:25997 and mobile 718:923): the Bold 14 heading is the
- * field's label; a 51px grey pill with a search button at its right; "View all properties" 32 below.
- * Enter or the button opens the ESR Japan property search with the text as its query; an empty field keeps
- * focus in it. onSubmitted lets the header close its layer.
+ * "Find available property" (Our portfolio, Local Japan / desktop 2276:820 and mobile 1998:71718): the Bold 14
+ * heading is the field's label; a grey field (54px, radius 8 on desktop; a 51px pill on mobile) with a search
+ * button at its right; the popular regions as outline chips (desktop), each opening the property search
+ * filtered to that region; then "View all properties in Japan". Enter or the button opens the ESR Japan
+ * property search with the text as its query; an empty field keeps focus in it. onSubmitted lets the header
+ * close its layer.
  */
-export function PropertySearchForm({ block, onSubmitted, className = "" }: { block: PropertySearchBlock; onSubmitted?: () => void; className?: string }) {
+export function PropertySearchForm({
+  block,
+  onSubmitted,
+  className = "",
+  compact,
+}: {
+  block: PropertySearchBlock;
+  onSubmitted?: () => void;
+  className?: string;
+  /** Mobile: pill field, tighter gaps */
+  compact?: boolean;
+}) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -41,7 +55,7 @@ export function PropertySearchForm({ block, onSubmitted, className = "" }: { blo
         <label htmlFor={id} className="block text-[14px] font-bold leading-5 text-[#393939]">
           {block.heading}
         </label>
-        <div className="relative mt-[15px]">
+        <div className={`relative ${compact ? "mt-3" : "mt-[17px]"}`}>
           <input
             ref={inputRef}
             id={id}
@@ -51,7 +65,7 @@ export function PropertySearchForm({ block, onSubmitted, className = "" }: { blo
             placeholder={block.placeholder}
             autoComplete="off"
             enterKeyHint="search"
-            className="h-[51px] w-full rounded-full bg-surface pl-4 pr-14 text-[14px] font-medium leading-5 text-ink placeholder:text-muted-surface"
+            className={`w-full bg-surface pl-4 pr-14 text-[14px] font-medium leading-5 text-ink placeholder:text-muted-surface ${compact ? "h-[51px] rounded-full" : "h-[54px] rounded-[8px]"}`}
           />
           <button
             type="submit"
@@ -62,7 +76,22 @@ export function PropertySearchForm({ block, onSubmitted, className = "" }: { blo
           </button>
         </div>
       </form>
-      <div className="mt-8 flex">
+      {block.popular && (
+        <div className="mt-[18px] flex flex-wrap items-center gap-x-2 gap-y-2">
+          <span className="mr-0.5 text-[13px] leading-5 text-muted">{block.popular.label}</span>
+          {block.popular.links.map((l) => (
+            <SmartLink
+              key={l.label}
+              href={l.href}
+              onClick={() => onSubmitted?.()}
+              className="inline-flex h-[30px] items-center rounded-full border border-line bg-white px-3 text-[13px] font-medium leading-5 text-ink hover:border-ink"
+            >
+              {l.label}
+            </SmartLink>
+          ))}
+        </div>
+      )}
+      <div className={`flex ${compact ? "mt-3" : block.popular ? "mt-5" : "mt-8"}`}>
         <ExploreLink href={block.link.href} label={block.link.label} />
       </div>
     </div>

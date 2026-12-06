@@ -24,14 +24,20 @@ export const HOME_EXPLORE_CARDS: MediaCardData[] = [
   { title: "Our people", body: "Description", href: "/about/our-people" },
 ];
 
-const PILLAR_BODY =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
-
-/** B13 products3 static, SUS §3b (after SectionHeading "Strategic pillars"). No links. */
+/** B13 products3 static, SUS "Sustainability objectives" (1052:37046). No links. */
 export const SUS_PILLAR_CARDS: MediaCardData[] = [
-  { title: "Environmental", body: PILLAR_BODY },
-  { title: "Social", body: PILLAR_BODY },
-  { title: "Governance", body: PILLAR_BODY },
+  {
+    title: "Sustain climate and nature",
+    body: "Manage climate risk across our portfolio and business, support the energy transition and reduce net nature loss.",
+  },
+  {
+    title: "Deliver sustainable properties",
+    body: "Deliver properties with the sustainable building certifications and sustainability attributes needed by our customers and market, into the future.",
+  },
+  {
+    title: "Support community",
+    body: "Support the wellbeing and prosperity of communities ESR is associated with, including by addressing modern slavery in our supply chain and advancing diversity, equity & inclusion in our workforce.",
+  },
 ];
 
 /** B13 products3 static with an inline heading, SGOV §3. No links. */
@@ -58,9 +64,9 @@ export const DC_STORY_CARDS: MediaCardData[] = [
 
 /** B13 learnMore3, LEAD §4 (no heading; #FAFBFF band renders white). */
 export const LEAD_LEARN_MORE_CARDS: MediaCardData[] = [
-  { title: "Proven capability", cta: "Learn more", href: "/about/proven-capability" },
-  { title: "About us", cta: "Learn more", href: "/about" },
-  { title: "Corporate governance", cta: "Learn more", href: "/about/corporate-governance" },
+  { title: "About Us", cta: "Learn more", href: "/about" },
+  { title: "Our Portfolio", cta: "Learn more", href: "/portfolio" },
+  { title: "Our Customers", cta: "Learn more", href: "/about/our-customers" },
 ];
 
 /** B13 case3, CAP §2c + §3 (6 cards, all inert). Meta strings keep two spaces either side of the "·". */

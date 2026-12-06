@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { NAV_COPY, SEARCH_COPY } from "@/config/nav";
+import { Button } from "@/components/ui/Button";
+import { NAV_COPY, SEARCH_COPY, SEARCH_EMPTY } from "@/config/nav";
 import { searchSite } from "@/data/site/searchIndex";
 import { ExploreLink, useIsDesktop } from "./parts";
 
@@ -18,6 +19,8 @@ export const siteSearchHref = (q: string) => `${SEARCH_COPY.path}?q=${encodeURIC
  * block shows as drawn ("4 Results", rows of title over URL), filled from the whole-site index: the number
  * of matches and the top four, each linking to its page (inert where it has none), then "See all results".
  * Enter, or "See all results", goes to /search?q=; an empty search keeps the panel open.
+ * No matches (1996:34053 / 1996:34160): "No results for “…”", a tip, Popular pages and the "Looking for space?"
+ * card into the property search.
  */
 export function SearchPanel({ id, animate, onClose, onSubmitted }: { id: string; animate: boolean; onClose: () => void; onSubmitted: () => void }) {
   const router = useRouter();
@@ -82,9 +85,20 @@ export function SearchPanel({ id, animate, onClose, onSubmitted }: { id: string;
         </div>
       </form>
       <div className={`mx-auto max-w-(--page-max) ${gutter} ${query ? "pb-[35px] pt-[35px] nav:pr-[119px] nav:pt-[31px]" : ""}`}>
-        <p role="status" className={query ? "pb-2 text-[14px] font-bold leading-5 text-body [overflow-wrap:anywhere]" : "sr-only"}>
+        {query && n === 0 && <Icon name={SEARCH_EMPTY.icon} size={32} opsz={24} className="mb-2 text-ink" />}
+        <p
+          role="status"
+          className={
+            !query
+              ? "sr-only"
+              : n === 0
+                ? "text-[22px] leading-[1.3] text-ink [overflow-wrap:anywhere] nav:text-[24px]"
+                : "pb-2 text-[14px] font-bold leading-5 text-body [overflow-wrap:anywhere]"
+          }
+        >
           {status}
         </p>
+        {query && n === 0 && <NoResults />}
         {n > 0 && (
           <>
             <ul className="mt-4 flex flex-col gap-4" aria-label="Top results">
@@ -104,5 +118,37 @@ export function SearchPanel({ id, animate, onClose, onSubmitted }: { id: string;
         )}
       </div>
     </div>
+  );
+}
+
+/** No matches: the tip, Popular pages (four on mobile) and the "Looking for space?" card, side by side from the desktop nav width. */
+function NoResults() {
+  const e = SEARCH_EMPTY;
+  return (
+    <>
+      <p className="mt-2 text-[14px] leading-5 text-muted">{e.tip}</p>
+      <div className="mt-8 flex flex-col gap-6 nav:mt-10 nav:flex-row nav:items-start nav:gap-10">
+        <div className="min-w-0 nav:flex-[794]">
+          <h2 className="text-[13px] leading-5 text-muted">{e.popularHeading}</h2>
+          <ul className="mt-1">
+            {e.popular.map((l) => (
+              <li key={l.label} className={l.desktopOnly ? "hidden nav:block" : undefined}>
+                <SmartLink href={l.href} className="group flex min-h-[47px] items-center justify-between gap-4 border-b border-line text-[15px] font-medium leading-5 text-ink hover:underline">
+                  {l.label}
+                  <Icon name="arrow_forward" size={18} className="text-muted transition-transform group-hover:translate-x-0.5" />
+                </SmartLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-[8px] bg-[#F3F4F6] p-6 nav:flex-[420]">
+          <h2 className="text-[18px] font-medium leading-6 text-ink">{e.space.title}</h2>
+          <p className="mt-2 text-[14px] leading-[1.25] text-muted">{e.space.text}</p>
+          <Button variant="dark" href={e.space.cta.href} icon="arrow_forward" className="mt-4 !min-h-[46px] !px-5 !py-2.5">
+            {e.space.cta.label}
+          </Button>
+        </div>
+      </div>
+    </>
   );
 }

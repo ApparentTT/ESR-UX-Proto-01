@@ -26,7 +26,7 @@ export default function JapanNewsPage() {
         buttonTemplate={JP_NEWS_GROUP_CTA.cta.label}
         href={JP_NEWS_GROUP_CTA.cta.href}
       />
-      <FormBlock variant="mediaEnquiry" id="media-enquiries" fields={["name", "email", "message", "consent"]} />
+      <FormBlock variant="mediaEnquiryLocal" id="media-enquiries" />
     </LocalPageShell>
   );
 }

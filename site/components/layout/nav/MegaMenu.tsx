@@ -17,6 +17,8 @@ import {
   type NavSection,
   type NavStat,
   type PeopleBlock,
+  type PortfolioCard,
+  type PortfolioCardsBlock,
   type RegionsBlock,
 } from "@/config/nav";
 import { CaseStudyCardLink, CurrentLink, ExploreLink, LatestCardLink, NavMap, marketFocusMessage } from "./parts";
@@ -181,7 +183,63 @@ export function Block({ block }: { block: MegaBlock }) {
       return <Latest block={block} />;
     case "people":
       return <People block={block} />;
+    case "portfolioCards":
+      return <PortfolioCards block={block} />;
+    case "link":
+      return <ExploreLink href={block.link.href} label={block.link.label} external={block.link.external} />;
   }
+}
+
+const META = "text-[12px] leading-[18px] text-muted";
+
+/** Bold title, Regular description and the figures line, then Explore (or the item's own call to action). */
+function CardText({ item, reserve }: { item: PortfolioCard; reserve?: boolean }) {
+  return (
+    <>
+      <p className={HEADING}>{item.title}</p>
+      <p className={`text-[14px] leading-5 text-body ${reserve ? "min-h-10" : ""}`}>{item.text}</p>
+      {item.meta && <p className={`whitespace-pre ${META}`}>{item.meta}</p>}
+      <ExploreLink href={item.href} context={item.title} label={item.cta} offsite={item.offsite} external={"external" in item ? Boolean(item.external) : undefined} className={item.meta ? "mt-2.5" : "mt-3"} />
+    </>
+  );
+}
+
+/**
+ * Our portfolio's top row (Group / desktop 2276:819): the overview on its own (226 at 1440), then grey cards
+ * 24 apart (529, 288, 288; 346 high, padding 24): Industrial and logistics with its figures over two white
+ * Properties and Developments cards (padding 16, 13 apart), Data centres, and Adjacent infrastructure
+ * ("Visit site", its own website). Toward 1180 the cards share the width in the same ratios.
+ */
+function PortfolioCards({ block }: { block: PortfolioCardsBlock }) {
+  const { lead, group, cards } = block;
+  const icon = (name?: string) => (name ? <Icon name={name} size={24} opsz={24} className="mb-5 text-ink" /> : null);
+  return (
+    <div className="grid w-full grid-cols-[minmax(0,226fr)_minmax(0,529fr)_minmax(0,288fr)_minmax(0,288fr)] gap-6">
+      <div className="flex min-w-0 flex-col items-start pt-6">
+        {icon(lead.icon)}
+        <CardText item={lead} reserve />
+      </div>
+      <div className="flex min-h-[346px] min-w-0 flex-col items-start rounded-[4px] bg-surface p-6">
+        {icon(group.icon)}
+        <p className={HEADING}>{group.title}</p>
+        <p className="text-[14px] leading-5 text-body">{group.text}</p>
+        <p className={`whitespace-pre ${META}`}>{group.meta}</p>
+        <ul aria-label={group.title} className="mt-5 grid w-full grid-cols-2 gap-[13px]">
+          {group.children.map((c) => (
+            <li key={c.title} className="flex min-h-[140px] min-w-0 flex-col items-start rounded-[4px] border border-line bg-white px-4 pb-4 pt-4">
+              <CardText item={c} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      {cards.map((c) => (
+        <div key={c.title} className="flex min-h-[346px] min-w-0 flex-col items-start rounded-[4px] bg-surface p-6">
+          {icon(c.icon)}
+          <CardText item={c} reserve={!c.meta} />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /**
@@ -300,11 +358,12 @@ function Stats({ stats, className, valueClass, labelClass, gapClass }: { stats: 
 function Glance({ block }: { block: GlanceBlock }) {
   const focus = useContext(MarketFocusContext);
   const market = block.variant === "map" ? (focus?.market ?? null) : null;
+  const mapFocus = market ?? block.focus ?? null;
   if (block.variant === "map")
     return (
       <div id={focus?.glanceId} className="mt-1 flex h-[244px] min-w-0 max-w-[760px] flex-1 overflow-hidden rounded-[4px]">
         <div className="relative flex min-w-0 flex-1">
-          <NavMap variant="panel" focus={market} />
+          <NavMap variant="panel" focus={mapFocus} />
           {market && focus && (
             <button
               type="button"

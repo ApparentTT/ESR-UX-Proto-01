@@ -80,20 +80,6 @@ export function KeyDistances({ stats }: { stats: DistanceStat[] }) {
   );
 }
 
-/** Key facts beside About (1507:52151): muted 14 label left, Medium 15 value right, 14px padding, line rules */
-export function KeyFacts({ facts, label }: { facts: { label: string; value: string }[]; label: string }) {
-  return (
-    <dl aria-label={label} className="flex w-full flex-col lg:w-[440px] lg:shrink-0">
-      {facts.map((f, i) => (
-        <div key={f.label} className={`flex items-center gap-3 py-3.5 leading-[1.5] ${i > 0 ? "border-t border-line" : ""}`}>
-          <dt className="min-w-0 flex-1 text-[14px] text-muted">{f.label}</dt>
-          <dd className="text-right text-[15px] font-medium text-ink">{f.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /**
  * Contact cards beside the enquiry form (1507:52338): white, radius 12, 20/18 padding (18/16 at 390), a 52px
  * (48) grey circle, Medium 16 name over muted 13 lines. The email is a mailto link when it is a real address.
@@ -170,10 +156,10 @@ function FeatureCards({ cards }: { cards: FeatureCard[] }) {
 type FeaturesCopy = (typeof JP_PROPERTY_DETAIL)["features"];
 
 /**
- * "Features and amenities" (1507:52171): Bold 36 heading over the three groups, all drawn open. Sustainability:
- * a 72px (56 at 390) rating placeholder beside Medium 20 / muted 14 copy, "Awards and certifications" (Medium 12
- * muted) over four 96 x 56 (78 x 48) logo placeholders, then the four cards. Property features: a check list in
- * two columns 48px apart (one at 390) with line rules between rows.
+ * "Features and amenities" (1507:52171): Bold 36 heading over the three groups, drawn open at 1440 and closed at
+ * 390 (1507:59046). Sustainability is text only: a 72px (56 at 390) rating placeholder beside Medium 20 / muted 14
+ * copy, "Certifications" (Medium 12 muted) over a bullet list, then the key features as bullets with their line
+ * beside them. Property features: a check list in two columns 48px apart (one at 390) with line rules between rows.
  */
 export function FeaturesAndAmenities({ copy }: { copy: FeaturesCopy }) {
   const s = copy.sustainability;
@@ -209,17 +195,25 @@ export function FeaturesAndAmenities({ copy }: { copy: FeaturesCopy }) {
                       <p className="text-[13px] text-muted lg:text-[14px]">{s.rating.body}</p>
                     </div>
                   </div>
-                  <div className="flex flex-col gap-2.5">
-                    <h4 className="text-[12px] font-medium leading-[1.5] text-muted">{s.awardsLabel}</h4>
-                    <ul className="grid grid-cols-4 gap-2.5 md:flex md:gap-3">
-                      {Array.from({ length: s.awards }, (_, i) => (
-                        <li key={i}>
-                          <span role="img" aria-label={`[Award or certification logo ${i + 1}]`} className="block h-12 rounded-btn bg-line md:h-14 md:w-24" />
-                        </li>
+                  <div className="flex flex-col gap-2">
+                    <h4 className="text-[12px] font-medium leading-[1.5] text-muted">{s.certificationsLabel}</h4>
+                    <ul className="list-disc pl-4 text-[13px] leading-[1.5] text-muted marker:text-ink">
+                      {s.certifications.map((c, i) => (
+                        <li key={i}>{c}</li>
                       ))}
                     </ul>
                   </div>
-                  <FeatureCards cards={s.cards} />
+                  <ul className="flex flex-col gap-2 pt-2 lg:pt-3">
+                    {s.cards.map((c) => (
+                      <li key={c.title} className="grid gap-x-6 gap-y-0.5 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:items-baseline">
+                        <p className="flex gap-2 text-[16px] font-medium leading-[1.5] text-ink lg:text-[17px]">
+                          <span aria-hidden="true">•</span>
+                          <span>{c.title}</span>
+                        </p>
+                        <p className="pl-4 text-[13px] leading-[1.5] text-muted md:pl-0">{c.body}</p>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ),
             },

@@ -273,7 +273,8 @@ export function LocalHeader() {
             </div>
 
             <Link
-              href="/contact"
+              href={LOCAL_SITE.contact}
+              aria-current={pathname === LOCAL_SITE.contact ? "page" : undefined}
               className="hidden h-10 items-center whitespace-nowrap rounded-btn border border-body bg-body px-4 text-[16px] font-medium leading-5 text-white hover:bg-ink nav:ml-4 nav:inline-flex"
             >
               {NAV_COPY.contact}

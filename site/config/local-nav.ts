@@ -21,30 +21,36 @@
 import { GROUP_LANGUAGES, INDUSTRIAL_GROUP, JOB_ALERTS_HREF, caseStudiesBlock } from "@/config/nav";
 import type {
   CaseStudiesBlock,
+  GlanceBlock,
   GroupLanguage,
   ItemBlock,
   LatestBlock,
   LatestCard,
+  LinkBlock,
   MegaCell,
   MegaStrip,
+  MobileGlanceBlock,
   MobileLatestBlock,
   MobileStripBlock,
   NavGroup,
   NavItem,
   NavLinkItem,
+  NavStat,
   PeopleBlock,
+  PortfolioCard,
+  PortfolioCardsBlock,
 } from "@/config/nav";
 
 /** A menu page link. external: goes to the ESR Group site (Explore drawn with open_in_new; named so for screen readers). */
 export type LocalNavItem = NavItem & { external?: boolean };
 
 export type LocalItemBlock = Omit<ItemBlock, "item"> & { item: LocalNavItem };
-/** "Find available property": a search field into the ESR Japan property search, then "View all properties". */
-export type PropertySearchBlock = { type: "propertySearch"; heading: string; placeholder: string; link: NavLinkItem };
+/** "Find available property": a search field into the ESR Japan property search, popular regions (desktop), then "View all properties in Japan". */
+export type PropertySearchBlock = { type: "propertySearch"; heading: string; placeholder: string; popular?: { label: string; links: NavLinkItem[] }; link: NavLinkItem };
 /** "Explore key funds": heading with "Explore All funds" beside it, over fund cards (the Latest card design). */
 export type FundsBlock = { type: "funds"; heading: string; cards: LatestCard[]; link: NavLinkItem };
 
-export type LocalMegaBlock = LocalItemBlock | PropertySearchBlock | FundsBlock | CaseStudiesBlock | LatestBlock | PeopleBlock;
+export type LocalMegaBlock = LocalItemBlock | PropertySearchBlock | FundsBlock | CaseStudiesBlock | LatestBlock | PeopleBlock | PortfolioCardsBlock | GlanceBlock | LinkBlock;
 /** A desktop mega menu cell, as in config/nav.ts (1440 geometry), holding local blocks. */
 export type LocalMegaCell = Omit<MegaCell, "blocks"> & { blocks: LocalMegaBlock[] };
 export type LocalMegaPanel = {
@@ -55,7 +61,7 @@ export type LocalMegaPanel = {
   strip?: MegaStrip;
 };
 
-export type LocalMobileBlock = PropertySearchBlock | FundsBlock | CaseStudiesBlock | MobileLatestBlock | PeopleBlock | MobileStripBlock;
+export type LocalMobileBlock = PropertySearchBlock | FundsBlock | CaseStudiesBlock | MobileLatestBlock | PeopleBlock | MobileStripBlock | PortfolioCardsBlock | MobileGlanceBlock;
 
 export type LocalSection = {
   id: string;
@@ -70,6 +76,8 @@ export type LocalSection = {
   mobileTop?: LocalMobileBlock[];
   /** Mobile: blocks after the rows */
   mobile: LocalMobileBlock[];
+  /** Mobile: the blocks replace the page rows (Our portfolio's cards hold the same links) */
+  mobileReplacesRows?: boolean;
 };
 
 /* ------------------------------------------------------------------- site */
@@ -81,6 +89,8 @@ export const LOCAL_SITE = {
   current: "Japan (EN)",
   home: "/jp",
   homeLabel: "ESR Japan home",
+  /** The local Contact us page (header button, mobile menu, About strip) */
+  contact: "/jp/contact",
 };
 
 /** Utility bar, right (desktop): Find properties is the ESR Japan property search. */
@@ -105,6 +115,8 @@ export function localActiveSection(pathname: string): string | null {
   const p = pathname.replace(/\/$/, "");
   if (["/jp/portfolio", "/jp/properties", "/jp/developments", "/jp/property-tours"].some((r) => p === r || p.startsWith(`${r}/`))) return "portfolio";
   if (p === "/jp/news" || p.startsWith("/jp/news/")) return "news";
+  if (p === "/jp/investors" || p.startsWith("/jp/investors/")) return "investors";
+  if (p === "/jp/sustainability" || p.startsWith("/jp/sustainability/")) return "sustainability";
   if (["/jp/about", "/jp/leadership", "/jp/proven-capability", "/jp/our-people", "/jp/our-customers"].some((r) => p === r || p.startsWith(`${r}/`))) return "about";
   return null;
 }
@@ -112,93 +124,110 @@ export function localActiveSection(pathname: string): string | null {
 /* -------------------------------------------------------------- portfolio */
 
 const PORTFOLIO_PAGE = "/jp/portfolio";
+/** Data centres and Adjacent infrastructure are group businesses: the local menu links to the group pages */
 const DATA_CENTRES_GROUP = "/portfolio/data-centres";
 /** Adjacent infrastructure's own website is not part of the prototype, so this is inert, as in the group menu. */
 const INFRASTRUCTURE_SITE = null;
+/** The ESR Japan property search */
+const PROPERTY_SEARCH_HREF = "/properties";
+const regionSearch = (region: string) => `/properties/search?q=${encodeURIComponent(region)}`;
 
 const PROPERTY_SEARCH: PropertySearchBlock = {
   type: "propertySearch",
   heading: "Find available property",
-  placeholder: "Search by city, suburb or estate",
-  link: { label: "View all properties", href: "/properties" },
+  placeholder: "Search by prefecture, city or estate",
+  // Popular regions open the property search already filtered
+  popular: { label: "Popular:", links: ["Kanto", "Kansai", "Chubu", "Kyushu"].map((r) => ({ label: r, href: regionSearch(r) })) },
+  link: { label: "View all properties in Japan", href: PROPERTY_SEARCH_HREF },
 };
 /** The ESR Group job alerts sign-up (one page for every market) */
-const VACANCIES: NavLinkItem = { label: "Stay up to date on vacancies", href: JOB_ALERTS_HREF, external: true };
+const VACANCIES: NavLinkItem = { label: "Stay up to date on vacancies", href: JOB_ALERTS_HREF };
 
-/** Desktop copy (672:25986) */
+/** Local Japan / desktop 2276:820 and mobile 1998:71718 */
 const P = {
-  properties: { icon: "apartment", title: "Properties", text: "Industrial, logistics and property management.", href: "/jp/properties" },
-  developments: { icon: "handyman", title: "Developments", text: "Pipeline, technology and sustainability.", href: "/jp/developments" },
-  // Not drawn: added from review feedback, with the group menu's icon, copy and "Visit site" (its own website)
-  infrastructure: { icon: "cell_tower", title: "Adjacent infrastructure", text: "Our adjacent infrastructure business, on its own site", href: INFRASTRUCTURE_SITE, cta: "Visit site", offsite: true },
-  dataCentres: { icon: "database", title: "Data centres", text: "Explore our group pipeline", href: DATA_CENTRES_GROUP, external: true },
-  overview: { icon: "globe_asia", title: "Our portfolio", text: "Everything we own / manage", href: PORTFOLIO_PAGE },
-} satisfies Record<string, LocalNavItem>;
+  overview: { icon: "globe_asia", title: "Our portfolio in Japan", text: "Everything we own and manage in Japan", href: PORTFOLIO_PAGE },
+  properties: { icon: "apartment", title: "Properties", text: "Standing assets across Japan", meta: "XXX standing assets in Japan", href: "/jp/properties" },
+  developments: { icon: "handyman", title: "Developments", text: "Pipeline, technology and sustainability.", meta: "XX projects in delivery in Japan", href: "/jp/developments" },
+  dataCentres: { icon: "database", title: "Data centres", text: "Digital infrastructure capability", meta: "XXX MW  ·  X markets", href: DATA_CENTRES_GROUP },
+  infrastructure: { icon: "cell_tower", title: "Adjacent infrastructure", text: "Our adjacent infrastructure business, on its own website", href: INFRASTRUCTURE_SITE, cta: "Visit site", offsite: true },
+} satisfies Record<string, PortfolioCard>;
 
-/** Mobile copy (718:853): the rows keep the group menu's wording, as drawn; same destinations as desktop. */
-const PM = {
-  overview: { icon: "globe_asia", title: "Our group portfolio", text: "Scale and reach across APAC", href: PORTFOLIO_PAGE },
-  properties: { ...P.properties, text: "Industrial and logistics" },
-  developments: P.developments,
-  infrastructure: P.infrastructure,
-  dataCentres: { ...P.dataCentres, text: "Digital infrastructure capability" },
-} satisfies Record<string, LocalNavItem>;
+const portfolioCards = (mobile: boolean): PortfolioCardsBlock => ({
+  type: "portfolioCards",
+  lead: P.overview,
+  group: {
+    icon: "apartment",
+    title: INDUSTRIAL_GROUP,
+    text: "Properties and developments in Japan",
+    meta: "XXX properties  ·  XX million sqm  ·  X regions",
+    children: [P.properties, mobile ? { ...P.developments, text: "Pipeline, technology and sustainability" } : P.developments],
+  },
+  cards: [P.dataCentres, P.infrastructure],
+});
+
+const GLANCE_HEADING = "ESR Japan at a glance";
+const GLANCE_STATS: NavStat[] = [
+  { value: "¥X.Xtn", label: "AUM in Japan", size: 21 },
+  { value: "XXX", label: "Logistics assets" },
+  { value: "X.XMil m²", label: "gross floor area" },
+];
 
 const PORTFOLIO: LocalSection = {
   id: "portfolio",
   label: "Our portfolio",
   labelWidth: [85, 88],
-  // The group menu's order (presentation feedback): overview, Industrial and logistics (Properties, Developments), Data centres, Adjacent infrastructure
-  groups: [{ items: [PM.overview] }, { eyebrow: INDUSTRIAL_GROUP, nested: true, items: [PM.properties, PM.developments] }, { items: [PM.dataCentres, PM.infrastructure] }],
+  // Page rows for reference (the menus show them as the cards)
+  groups: [{ items: [P.overview] }, { eyebrow: INDUSTRIAL_GROUP, nested: true, items: [P.properties, P.developments] }, { items: [P.dataCentres, P.infrastructure] }],
   panel: {
-    // Drawn with four items (column lines at 485, 727, 969 and 1203, items 202 wide). Adjacent infrastructure makes
-    // five, so at 1440 the search column narrows to 360 (field 304) and the items share the rest: column lines
-    // at 360, 576, 792, 1008 and 1224, each item 20 in from its line and 188 wide. Toward 1180 the item columns
-    // hold at 182 (154 of text, so every description stays on two lines and the Explore links line up) and
-    // the search column gives way. The items follow the group menu's order, the overview first; row 1 is the
-    // "Industrial and logistics" label over Properties and Developments (51 with its rule), the other items
-    // span it with their icons on the grouped items' line.
-    // Adjacent infrastructure's column holds at 213 (185 of text) so its longer description also stays on two lines.
-    cols: [360, [216, 182], [216, 182], [216, 182], [216, 182], [216, 213]],
-    rows: [51, 229],
+    cols: [1],
+    // The group menu's cards row, then the property search beside the map zoomed to Japan, then the vacancies link
+    rows: [410, 262, 72],
     cells: [
-      { col: 1, rowSpan: 2, pad: [42, 24, 0, 32], blocks: [PROPERTY_SEARCH] },
-      { col: 2, rowSpan: 2, pad: [73, 8, 0, 20], line: "l", blocks: [{ type: "item", item: P.overview, reserve: true }] },
-      { col: 3, span: 2, pad: [20, 8, 10, 20], line: "lb", label: INDUSTRIAL_GROUP, blocks: [] },
-      { col: 3, row: 2, pad: [22, 8, 0, 20], line: "l", blocks: [{ type: "item", item: P.properties, reserve: true }] },
-      { col: 4, row: 2, pad: [22, 8, 0, 20], line: "l", blocks: [{ type: "item", item: P.developments, reserve: true }] },
-      { col: 5, rowSpan: 2, pad: [73, 8, 0, 20], line: "l", blocks: [{ type: "item", item: P.dataCentres, reserve: true }] },
-      { col: 6, rowSpan: 2, pad: [73, 8, 0, 20], line: "l", blocks: [{ type: "item", item: P.infrastructure, reserve: true }] },
+      { col: 1, row: 1, pad: [32, 30, 32, 30], line: "b", blocks: [portfolioCards(false)] },
+      {
+        col: 1,
+        row: 2,
+        pad: [21, 34, 0, 30],
+        flow: "row",
+        gap: 40,
+        blocks: [PROPERTY_SEARCH, { type: "glance", variant: "map", heading: GLANCE_HEADING, stats: GLANCE_STATS, focus: "Japan" }],
+      },
+      { col: 1, row: 3, pad: [20, 30, 28, 30], blocks: [{ type: "link", link: VACANCIES }] },
     ],
-    strip: { line: true, align: "start", pad: [32, 32], links: [VACANCIES] },
   },
-  mobileTop: [PROPERTY_SEARCH],
-  mobile: [{ type: "strip", links: [VACANCIES] }],
+  mobileTop: [{ ...PROPERTY_SEARCH, popular: undefined }],
+  mobileReplacesRows: true,
+  mobile: [
+    portfolioCards(true),
+    { type: "glanceStats", heading: GLANCE_HEADING, stats: [GLANCE_STATS[0], GLANCE_STATS[1], { value: "X.XMil m²", label: "Gross floor area" }], link: VACANCIES },
+  ],
 };
 
 /* -------------------------------------------------------------- investors */
 
+/** Local_Investors 1996:34487: the local Investment management page (/jp/investors) */
+const INVESTORS_PAGE = "/jp/investors";
 const I = {
-  investing: { icon: "attach_money", title: "Investing with ESR", text: "Strategy and approach", href: null },
-  track: { icon: "area_chart", title: "Track record", text: "Performance and proof points", href: null },
+  investing: { icon: "attach_money", title: "Investors overview", text: "Strategy and approach", href: INVESTORS_PAGE },
+  track: { icon: "area_chart", title: "Track record", text: "Performance and proof points", href: `${INVESTORS_PAGE}#track-record` },
   governance: { icon: "analytics", title: "Governance and reporting", text: "Disclosures and policies", href: null },
 } satisfies Record<string, LocalNavItem>;
 
-/** Strategies as drawn; the drawn names are Australian funds, so they are placeholders on the Japan site. */
+/** The two drawn ESR Japan funds, to the Japan fund pages (core, development) */
 const FUNDS: FundsBlock = {
   type: "funds",
   heading: "Explore key funds",
   cards: [
-    { title: "[Fund name]", text: "Core Plus Industrial", href: null },
-    { title: "[Fund name]", text: "Develop to Core", href: null },
+    { title: "ESR Milestone Partnership (EMP)", text: "Core Plus Industrial", href: "/jp/investors/funds/core-funds" },
+    { title: "ESR Japan Development Partnership II (EADP II)", text: "Develop to Core", href: "/jp/investors/funds/development-funds" },
   ],
-  link: { label: "Explore All funds", href: null },
+  link: { label: "Explore All funds", href: INVESTORS_PAGE },
 };
 
 const INVESTORS: LocalSection = {
   id: "investors",
-  label: "Investors",
-  labelWidth: [62, 65],
+  label: "Investment management",
+  labelWidth: [160, 164],
   groups: [{ items: [I.investing, I.track, I.governance] }],
   panel: {
     // Column lines at 260, 550 and 832; items at 30, 302 and 592 (tops as drawn); funds from 885 to 1394
@@ -217,14 +246,14 @@ const INVESTORS: LocalSection = {
 /* --------------------------------------------------------- sustainability */
 
 const S = {
-  approach: { icon: "nest_eco_leaf", title: "Sustainability overview", text: "Strategy, targets and progress", href: null },
+  approach: { icon: "nest_eco_leaf", title: "Sustainability overview", text: "Strategy, targets and progress", href: "/jp/sustainability" },
   // video_template is drawn as an outline only; view_day is that outline (as in the group menu)
   cases: { icon: "view_day", title: "Sustainability case studies", text: "How it works in practice", href: null },
   governance: { icon: "policy", title: "Governance and management", text: "Reports, data packs and policies", href: null },
 } satisfies Record<string, LocalNavItem>;
 
-/** Featured case studies, as in the group menu (replaces "Latest downloads"); inert like the local Sustainability pages. */
-const CASE_STUDIES = caseStudiesBlock(["Japan", "Japan"], null);
+/** Featured case studies (Local_ESG 1996:34728); no local case study pages, so inert. */
+const CASE_STUDIES = caseStudiesBlock(["Japan", "Australia"], null);
 
 const SUSTAINABILITY: LocalSection = {
   id: "sustainability",
@@ -273,22 +302,22 @@ const NEWS: LocalSection = {
   id: "news",
   label: "News and insights",
   labelWidth: [123, 126],
-  groups: [{ items: [N.all, N.thought, N.press, N.cases] }],
+  // Press releases to the right of All stories (Local_News 1996:34596)
+  groups: [{ items: [N.all, N.press, N.thought, N.cases] }],
   panel: {
     cols: [295, 295, 850],
     rows: [199, 218],
     cells: [
       { col: 1, row: 1, pad: [38, 16, 0, 30], line: "b", blocks: [{ type: "item", item: N.all }] },
-      { col: 2, row: 1, pad: [37, 16, 0, 38], line: "lb", blocks: [{ type: "item", item: N.thought }] },
-      { col: 1, row: 2, pad: [52, 16, 0, 30], blocks: [{ type: "item", item: N.press }] },
+      { col: 2, row: 1, pad: [37, 16, 0, 38], line: "lb", blocks: [{ type: "item", item: N.press }] },
+      { col: 1, row: 2, pad: [52, 16, 0, 30], blocks: [{ type: "item", item: N.thought }] },
       { col: 2, row: 2, pad: [51, 16, 0, 38], line: "l", blocks: [{ type: "item", item: N.cases }] },
       // Cards from 630 at 236 each (gap 20); the "Latest" heading sits 2px further in, as in the group menu
       { col: 3, row: 1, rowSpan: 2, pad: [37, 62, 24, 40], line: "l", blocks: [LATEST] },
     ],
     strip: { line: true, align: "start", pad: [30, 30], gap: 70, links: MEDIA_LINKS },
   },
-  // Local_News_mob 719:1328: the third card reads "News · Group", as drawn
-  mobile: [{ ...LATEST, cards: [LATEST.cards[0], LATEST.cards[1], { title: "News · Group", text: LOREM, href: "/news/latest-4" }], links: MEDIA_LINKS }],
+  mobile: [{ ...LATEST, links: MEDIA_LINKS }],
 };
 
 /* ------------------------------------------------------------------ about */
@@ -352,7 +381,7 @@ const ABOUT: LocalSection = {
       { col: 3, pad: [35, 16, 24, 55], line: "l", eyebrow: "Governance", blocks: [{ type: "item", item: A.governance, reserve: true }] },
       { col: 4, pad: [35, 32, 24, 43], line: "l", blocks: [PEOPLE] },
     ],
-    strip: { line: false, align: "end", pad: [30, 32], links: [{ label: "Contact us", href: "/contact" }] },
+    strip: { line: false, align: "end", pad: [30, 32], links: [{ label: "Contact us", href: LOCAL_SITE.contact }] },
   },
   // The mobile frame's strip keeps the group link (Corporate governance), as drawn
   mobile: [PEOPLE_MOBILE, { type: "strip", links: [{ label: "Corporate governance", href: null }] }],
@@ -369,27 +398,29 @@ export type LocalFooterGroup = { title: string; links: (NavLinkItem & { external
  * The same listing as the group footer, linked to the local pages where they exist.
  */
 export const LOCAL_FOOTER: Record<"portfolio" | "investors" | "sustainability" | "news" | "about", LocalFooterGroup> = {
+  // Local footer on R2_Local_homepage_>10Properties 1347:52640: Data centres and Adjacent infrastructure leave the local site (↗)
   portfolio: {
     title: "Our portfolio",
     links: [
-      { label: "Our group portfolio", href: PORTFOLIO_PAGE },
+      { label: "Find properties", href: PROPERTY_SEARCH_HREF },
       { label: "Properties", href: "/jp/properties" },
       { label: "Developments", href: "/jp/developments" },
       { label: "Data centres", href: DATA_CENTRES_GROUP, external: true },
-      { label: "Adjacent infrastructure", href: INFRASTRUCTURE_SITE },
+      { label: "Adjacent infrastructure", href: INFRASTRUCTURE_SITE, external: true },
+      { label: "Portfolio overview", href: PORTFOLIO_PAGE },
     ],
   },
   investors: {
-    title: "Investors",
+    title: "Investment management",
     links: [
-      { label: "Investing with ESR", href: null },
-      { label: "Our funds", href: null },
+      { label: "Investors overview", href: INVESTORS_PAGE },
+      { label: "Funds", href: INVESTORS_PAGE },
     ],
   },
   sustainability: {
     title: "Sustainability",
     links: [
-      { label: "Sustainability overview", href: null },
+      { label: "Sustainability overview", href: "/jp/sustainability" },
       { label: "Sustainability case studies", href: null },
       { label: "Governance and management", href: null },
     ],

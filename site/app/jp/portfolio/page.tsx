@@ -11,7 +11,7 @@ import { JapanMap } from "@/components/sections/local/JapanMap";
 import { LocalKeyStats } from "@/components/sections/local/LocalKeyStats";
 import { LocalPropertyCards } from "@/components/sections/local/LocalPropertyCards";
 import { PORT_CUSTOMERS } from "@/data/site/logoMarquees";
-import { JP_INVEST, JP_NEWSLETTER, jpFeaturedProperties } from "@/data/site/local/shared";
+import { JP_INVEST, jpFeaturedProperties } from "@/data/site/local/shared";
 import {
   JP_PORT_CASE_STUDY_BAND,
   JP_PORT_FEATURED_HEADING,
@@ -46,7 +46,7 @@ export default function JapanPortfolioPage() {
       {/* Invest with ESR */}
       <SplitBlock {...JP_INVEST} />
       {/* Newsletter */}
-      <FormBlock variant="newsletter" {...JP_NEWSLETTER} />
+      <FormBlock variant="spaceReportLocal" />
     </LocalPageShell>
   );
 }

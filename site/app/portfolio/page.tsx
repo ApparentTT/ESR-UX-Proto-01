@@ -35,7 +35,7 @@ export default function PortfolioOverviewPage() {
       {/* §7–8 */}
       <MarketCards />
       {/* §9 */}
-      <FormBlock variant="newsletter" />
+      <FormBlock variant="spaceReport" />
     </PageShell>
   );
 }

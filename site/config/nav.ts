@@ -26,7 +26,13 @@ export type NavStat = { value: string; label: string; /** Value size in px where
 export type LangPart = { text: string; lang?: string; dir?: "rtl"; hrefLang?: string };
 export type NavRegion = "Asia" | "Oceania" | "Middle East";
 /** A market and its site's language versions, local language first (each version is its own link in Find your market). */
-export type NavMarket = { region: NavRegion; name: string; languages: LangPart[] };
+export type NavMarket = {
+  region: NavRegion;
+  name: string;
+  languages: LangPart[];
+  /** The name in Find your market where it differs (the Middle East market reads "Dubai" there, Group_Find your market 2276:824) */
+  marketName?: string;
+};
 
 export type ItemBlock = {
   type: "item";
@@ -44,6 +50,8 @@ export type GlanceBlock = {
   variant: "map" | "card";
   heading: string;
   stats: NavStat[];
+  /** Map variant on a local menu: the map stays zoomed to this market (ESR Japan at a glance) */
+  focus?: string;
   /** Map variant: the stats shown while one market is chosen in "Browse properties by region" (heading becomes "{heading}: {market}") */
   marketStats?: NavStat[];
   /** Card variant (Investment management): each market's own stats, shown while that market is hovered or focused in "Invest by Market" */
@@ -57,7 +65,22 @@ export type CaseStudiesBlock = { type: "caseStudies"; heading: string; cards: Ca
 export type LatestCard = { title: string; text: string; href: string | null };
 export type LatestBlock = { type: "latest"; heading: string; cards: LatestCard[] };
 export type PeopleBlock = { type: "people"; heading: NavLinkItem; text: string; stats: NavStat[]; link: NavLinkItem };
-export type MegaBlock = ItemBlock | RegionsBlock | GlanceBlock | MarketListBlock | CaseStudiesBlock | LatestBlock | PeopleBlock;
+/** A page link with a figures line under its description (Our portfolio's asset cards) */
+export type PortfolioCard = NavItem & { meta?: string };
+/**
+ * Our portfolio's top row (Group / desktop 2276:819, mobile Group / mob 1998:71397; local Local Japan / desktop
+ * 2276:820, mobile 1998:71718): the overview link on its own, then grey cards: Industrial and logistics (not a
+ * link itself) holding white Properties and Developments cards, Data centres, and Adjacent infrastructure.
+ */
+export type PortfolioCardsBlock = {
+  type: "portfolioCards";
+  lead: PortfolioCard;
+  group: { icon: string; title: string; text: string; meta: string; children: PortfolioCard[] };
+  cards: PortfolioCard[];
+};
+/** A lone call to action under the rows (the local Our portfolio menu's "Stay up to date on vacancies") */
+export type LinkBlock = { type: "link"; link: NavLinkItem };
+export type MegaBlock = ItemBlock | RegionsBlock | GlanceBlock | MarketListBlock | CaseStudiesBlock | LatestBlock | PeopleBlock | PortfolioCardsBlock | LinkBlock;
 
 export type MegaCell = {
   /** 1-based grid column and row, with spans */
@@ -111,7 +134,21 @@ export type ChipsBlock = {
 };
 export type MobileStripBlock = { type: "strip"; links: NavLinkItem[] };
 export type MobileLatestBlock = LatestBlock & { links: NavLinkItem[] };
-export type MobileBlock = ChipsBlock | CaseStudiesBlock | MobileLatestBlock | PeopleBlock | MobileStripBlock;
+/**
+ * Our portfolio's mobile glance (Group / mob 1998:71397): "Browse properties by region" as three region
+ * dropdown chips (each opens its markets; choosing one shows that market's figures), then "ESR at a glance".
+ * Without regions (the local menu), the glance stats only.
+ */
+export type MobileGlanceBlock = {
+  type: "glanceStats";
+  regionsHeading?: string;
+  heading: string;
+  stats: NavStat[];
+  marketStats?: NavStat[];
+  /** A link under the stats (local: Stay up to date on vacancies) */
+  link?: NavLinkItem;
+};
+export type MobileBlock = ChipsBlock | CaseStudiesBlock | MobileLatestBlock | PeopleBlock | MobileStripBlock | PortfolioCardsBlock | MobileGlanceBlock;
 
 export type NavGroup = { eyebrow?: string; nested?: boolean; items: NavItem[] };
 
@@ -125,6 +162,8 @@ export type NavSection = {
   groups: NavGroup[];
   panel: MegaPanel;
   mobile: MobileBlock[];
+  /** Mobile: the blocks replace the page rows (Our portfolio's cards hold the same links) */
+  mobileReplacesRows?: boolean;
 };
 
 /* ---------------------------------------------------------------- markets */
@@ -132,7 +171,8 @@ export type NavSection = {
 const EN: LangPart = { text: "English" };
 
 /**
- * Find your market (desktop 672:25832, mobile 715:30298), in design order. Language versions from the
+ * Find your market (desktop Group_Find your market 2276:824, grouped under Asia, Oceania and Middle East;
+ * mobile 1996:33616, one list), in design order. Language versions from the
  * presentation feedback: Greater China, Japan, South Korea and Saudi Arabia have a local-language site
  * beside English; the others are English only (Indonesia's drawn "한국어" was a copy slip).
  */
@@ -147,10 +187,11 @@ export const NAV_MARKETS: NavMarket[] = [
   { region: "Asia", name: "Thailand", languages: [EN] },
   { region: "Asia", name: "Vietnam", languages: [EN] },
   { region: "Oceania", name: "Australia & New Zealand", languages: [EN] },
-  { region: "Middle East", name: "Saudi Arabia", languages: [{ text: "العربية", lang: "ar", dir: "rtl" }, EN] },
+  { region: "Middle East", name: "Saudi Arabia", marketName: "Dubai", languages: [{ text: "العربية", lang: "ar", dir: "rtl" }, EN] },
 ];
 
 export const marketsIn = (region: NavRegion) => NAV_MARKETS.filter((m) => m.region === region).map((m) => m.name);
+export const NAV_REGIONS: NavRegion[] = ["Asia", "Oceania", "Middle East"];
 
 /** "Stay up to date on vacancies" (group and local Our portfolio menus): the job alerts sign-up. */
 export const JOB_ALERTS_HREF = "/about/careers/job-alerts";
@@ -165,16 +206,16 @@ export const MARKET_SITE_HREF = "/jp";
 export const marketLanguageHref = (part: LangPart): string | null => (part.lang ? null : MARKET_SITE_HREF);
 
 /**
- * The group site's language switcher (header, next to Find your market; mobile: a row in the menu's pinned
- * bar). English is the site being viewed; the other three group languages are not part of the prototype.
- * Client feedback round 2: exactly these four, in this order, named in English only (the design does not pair native names).
+ * The group site's language switcher (Group_Language switcher – open 2276:825; header, next to Find your market;
+ * mobile: the "Language" row in the menu's pinned bar). Each language is named in its own language, in this
+ * order. English is the site being viewed; the other three group languages are not part of the prototype.
  */
 export type GroupLanguage = LangPart & { code: string; hrefLang: string; current?: boolean };
 export const GROUP_LANGUAGES: GroupLanguage[] = [
   { code: "EN", text: "English", hrefLang: "en", current: true },
-  { code: "JA", text: "Japanese", hrefLang: "ja" },
-  { code: "KO", text: "Korean", hrefLang: "ko" },
-  { code: "ZH", text: "Chinese", hrefLang: "zh-Hans" },
+  { code: "JA", text: "日本語", lang: "ja", hrefLang: "ja" },
+  { code: "KO", text: "한국어", lang: "ko", hrefLang: "ko" },
+  { code: "ZH", text: "简体中文", lang: "zh-Hans", hrefLang: "zh-Hans" },
 ];
 export const LANGUAGE_COPY = { label: "Language", icon: "language" };
 
@@ -213,6 +254,29 @@ export const SEARCH_COPY = {
   site: "https://www.esr.com",
   /** The results page */
   path: "/search",
+};
+
+/**
+ * No matches (Group_SearchResults — no results 1996:34053, mobile 1996:34160): the heading (SEARCH_COPY.noResults),
+ * a tip, "Popular pages" and the "Looking for space?" card into the property search. The mobile frame lists four
+ * pages (no News and insights).
+ */
+export const SEARCH_EMPTY = {
+  icon: "search_off",
+  tip: "Check the spelling, or try fewer or more general words.",
+  popularHeading: "Popular pages",
+  popular: [
+    { label: "Find a property", href: "/properties" },
+    { label: "Our portfolio", href: "/portfolio" },
+    { label: "Investment management", href: "/investors" },
+    { label: "News and insights", href: "/news", desktopOnly: true },
+    { label: "Contact us", href: "/contact" },
+  ],
+  space: {
+    title: "Looking for space?",
+    text: "Site search covers our pages and news. To find available warehouses and estates, use property search.",
+    cta: { label: "Search properties", href: "/properties" },
+  },
 };
 
 const GLANCE = "ESR at a glance";
@@ -262,47 +326,54 @@ const CHIP_SELECTED = "ERS Group";
 
 const P = {
   group: { icon: "globe_asia", title: "Our group portfolio", text: "Scale and reach across APAC", href: "/portfolio" },
-  properties: { icon: "apartment", title: "Properties", text: "Industrial and logistics", href: "/portfolio/properties" },
-  developments: { icon: "handyman", title: "Developments", text: "Pipeline, technology and sustainability.", href: "/portfolio/developments" },
-  dataCentres: { icon: "database", title: "Data centres", text: "Digital infrastructure capability", href: "/portfolio/data-centres" },
+  properties: { icon: "apartment", title: "Properties", text: "Standing assets across APAC", meta: "XXX standing assets", href: "/portfolio/properties" },
+  developments: { icon: "handyman", title: "Developments", text: "Pipeline, technology and sustainability.", meta: "XX projects in delivery", href: "/portfolio/developments" },
+  dataCentres: { icon: "database", title: "Data centres", text: "Digital infrastructure capability", meta: "XXX MW  ·  X markets", href: "/portfolio/data-centres" },
   // Adjacent infrastructure has its own website (not part of the prototype, so inert): "Visit site" with open_in_new
-  infrastructure: { icon: "cell_tower", title: "Adjacent infrastructure", text: "Our adjacent infrastructure business, on its own site", href: null, cta: "Visit site", offsite: true },
-} satisfies Record<string, NavItem>;
+  infrastructure: { icon: "cell_tower", title: "Adjacent infrastructure", text: "Our adjacent infrastructure business, on its own website", href: null, cta: "Visit site", offsite: true },
+} satisfies Record<string, PortfolioCard>;
 
 /** The eyebrow over Properties and Developments (desktop and mobile). */
 export const INDUSTRIAL_GROUP = "Industrial and logistics";
+
+/** Mobile copy (Group / mob 1998:71397): Developments' description has no full stop */
+const portfolioCards = (mobile: boolean): PortfolioCardsBlock => ({
+  type: "portfolioCards",
+  lead: P.group,
+  group: {
+    icon: "apartment",
+    title: INDUSTRIAL_GROUP,
+    text: "Properties and developments across APAC",
+    meta: "XXX properties  ·  XX million sqm  ·  XX markets",
+    children: [P.properties, mobile ? { ...P.developments, text: "Pipeline, technology and sustainability" } : P.developments],
+  },
+  cards: [P.dataCentres, P.infrastructure],
+});
+
+const BROWSE_REGION = "Browse properties by region";
 
 const PORTFOLIO: NavSection = {
   id: "portfolio",
   label: "Our portfolio",
   labelWidth: [85, 88],
-  // Presentation feedback: Data centres before Adjacent infrastructure, Properties and Developments grouped under Industrial and logistics
+  // Page rows for the site search index; the menus show them as the cards below
   groups: [{ items: [P.group] }, { eyebrow: INDUSTRIAL_GROUP, nested: true, items: [P.properties, P.developments] }, { items: [P.dataCentres, P.infrastructure] }],
   panel: {
-    // Toward 1180, Developments and Adjacent infrastructure hold at 242 / 240 so their descriptions stay on two lines
-    cols: [295, 295, [305, 242], 284, [261, 240]],
-    // Row 1 is the "Industrial and logistics" label (20 + 20 + 10 + its 1px rule); the other items span it, their
-    // icons on the grouped items' line (51 + 22 = 73 down), so all five read as one row
-    rows: [51, 190, 337],
+    cols: [1],
+    // Row 1: the cards (32 down, 346 high, 32 to the rule); row 2: regions and the map
+    rows: [410, 337],
     cells: [
-      { col: 1, rowSpan: 2, pad: [73, 16, 0, 30], line: "b", blocks: [{ type: "item", item: P.group, reserve: true }] },
-      { col: 2, span: 2, pad: [20, 16, 10, 39], line: "lb", label: INDUSTRIAL_GROUP, blocks: [] },
-      { col: 2, row: 2, pad: [22, 16, 0, 39], line: "lb", blocks: [{ type: "item", item: P.properties, reserve: true }] },
-      { col: 3, row: 2, pad: [22, 16, 0, 63], line: "lb", blocks: [{ type: "item", item: P.developments, reserve: true }] },
-      // Data centres and Adjacent infrastructure keep the drawn geometry of columns 4 and 5
-      { col: 4, rowSpan: 2, pad: [73, 16, 0, 62], line: "lb", blocks: [{ type: "item", item: P.dataCentres, reserve: true }] },
-      { col: 5, rowSpan: 2, pad: [73, 16, 0, 39], line: "lb", blocks: [{ type: "item", item: P.infrastructure, reserve: true }] },
+      { col: 1, row: 1, pad: [32, 30, 32, 30], line: "b", blocks: [portfolioCards(false)] },
       {
         col: 1,
-        span: 5,
-        row: 3,
+        row: 2,
         pad: [25, 34, 19, 30],
         flow: "row",
         gap: 10,
         blocks: [
           {
             type: "regions",
-            heading: "Browse properties by region",
+            heading: BROWSE_REGION,
             regions: [{ name: "Asia", span: 2 }, { name: "Oceania" }, { name: "Middle East" }],
             link: { label: "Stay up to date on vacancies", href: JOB_ALERTS_HREF },
           },
@@ -311,7 +382,17 @@ const PORTFOLIO: NavSection = {
       },
     ],
   },
-  mobile: [{ type: "chips", heading: "Browse properties by region", selected: CHIP_SELECTED, stats: PORTFOLIO_STATS, statCols: 3, map: true, marketStats: MARKET_GLANCE_STATS }],
+  mobileReplacesRows: true,
+  mobile: [
+    portfolioCards(true),
+    {
+      type: "glanceStats",
+      regionsHeading: BROWSE_REGION,
+      heading: GLANCE,
+      stats: [PORTFOLIO_STATS[0], PORTFOLIO_STATS[1], { value: "50Mil m²", label: "Gross floor area" }],
+      marketStats: MARKET_GLANCE_STATS,
+    },
+  ],
 };
 
 /* --------------------------------------------------------------- investor */
@@ -320,7 +401,7 @@ const I = {
   investing: { icon: "attach_money", title: "Investing with ESR", text: "Strategy and approach", href: "/investors" },
   track: { icon: "area_chart", title: "Track record", text: "Performance and proof points", href: "/investors#track-record" },
   // "Our funds" lands on "Flagship funds across the group" on the Investment management page
-  funds: { icon: "batch_prediction", title: "Our funds", text: "Every asset across the group", href: "/investors#flagship-funds" },
+  funds: { icon: "batch_prediction", title: "Our funds", text: "Every asset globally", href: "/investors#flagship-funds" },
 } satisfies Record<string, NavItem>;
 
 /** The three pages stacked as rows in the first column, icon beside the text */
@@ -412,7 +493,7 @@ const LATEST: LatestBlock = {
   heading: "Latest",
   cards: [
     { title: "Press release · Japan", text: LOREM, href: "/news/news-08" },
-    { title: "Case study · Japan", text: LOREM, href: "/news/latest-2" },
+    { title: "Case study · Australia", text: LOREM, href: "/news/latest-2" },
     { title: "News · Group", text: LOREM, href: "/news/latest-4" },
   ],
 };
@@ -423,14 +504,15 @@ const NEWS: NavSection = {
   id: "news",
   label: "News and insights",
   labelWidth: [123, 126],
-  groups: [{ items: [N.all, N.thought, N.press, N.cases] }],
+  // Press releases to the right of All stories (Group_News 1996:32445)
+  groups: [{ items: [N.all, N.press, N.thought, N.cases] }],
   panel: {
     cols: [295, 295, 850],
     rows: [196, 217],
     cells: [
       { col: 1, row: 1, pad: [35, 16, 0, 30], line: "b", blocks: [{ type: "item", item: N.all }] },
-      { col: 2, row: 1, pad: [35, 16, 0, 38], line: "lb", blocks: [{ type: "item", item: N.thought }] },
-      { col: 1, row: 2, pad: [52, 16, 0, 30], blocks: [{ type: "item", item: N.press }] },
+      { col: 2, row: 1, pad: [35, 16, 0, 38], line: "lb", blocks: [{ type: "item", item: N.press }] },
+      { col: 1, row: 2, pad: [52, 16, 0, 30], blocks: [{ type: "item", item: N.thought }] },
       { col: 2, row: 2, pad: [52, 16, 0, 38], line: "l", blocks: [{ type: "item", item: N.cases }] },
       // Cards run 630 to 1378 at 236 each; the "Latest" heading sits 2px further in (632)
       { col: 3, row: 1, rowSpan: 2, pad: [34, 62, 24, 40], line: "l", blocks: [LATEST] },

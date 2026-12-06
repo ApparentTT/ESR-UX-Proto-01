@@ -4,7 +4,7 @@ import { LocalPageShell } from "@/components/layout/local/LocalPageShell";
 import { ContactEnquiryForm } from "@/components/sections/forms/ContactEnquiryForm";
 import { PropertyMedia } from "@/components/sections/property/PropertyMedia";
 import { ShareMenu } from "@/components/sections/property/ShareMenu";
-import { DownloadButtons } from "@/components/sections/property/Downloads";
+import { DownloadsDropdown } from "@/components/sections/property/Downloads";
 import { SavePdfButton } from "@/components/sections/property/SavePdfButton";
 import { EnquireButton } from "@/components/sections/property/EnquireButton";
 import { AvailableSpace } from "@/components/sections/property/AvailableSpace";
@@ -17,7 +17,6 @@ import {
   FeaturesAndAmenities,
   GUTTER,
   KeyDistances,
-  KeyFacts,
   MarketChips,
   PropertyIntro,
 } from "@/components/sections/property/PropertyBlocks";
@@ -26,7 +25,6 @@ import {
   JP_PROPERTY_DETAIL as D,
   jpPropertyBySlug,
   propertyAbout,
-  propertyKeyFacts,
   propertyTags,
   relatedProperties,
 } from "@/data/site/local/property-detail";
@@ -47,12 +45,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /**
  * /jp/properties/[slug]: Japan property detail, Figma "Property detail " 1273:90948 (1440) and "Property detail  mob"
- * 1273:90949 (390), with the photo gallery (grid 1507:59463 / 1507:59568, lightbox 1507:59500 / 1507:59592). The
- * drawn page is Higashi-Ogishima Distribution Centre 2; the others share its wireframe content with their own name,
- * address and TBC figures. Local Japan shell; local nav active item: Our portfolio. Not drawn, added at the
- * client's request: the Share menu and the sticky bar. Presentation feedback: Save as PDF beside Share (prints;
- * see the "Print" block in app/globals.css), the three downloads stepped out after Enquire now, and the sticky bar
- * stays to the bottom of the page. data-print="hide" marks what the printout leaves out.
+ * 1273:90949 (390), with the photo gallery (grid 1507:59463 / 1507:59568, lightbox 1507:59500 / 1507:59592) and the
+ * drawn states: sticky bar 1507:60324 / 1674:85020, Downloads sheet 1674:85506, Downloads dropdown 1507:59421, Share
+ * open 1706:12485 / 1706:13570 and WeChat QR 1706:13040 / 1706:14111 (LINE and WeChat on mobile only). The drawn
+ * page is Higashi-Ogishima Distribution Centre 2; the others share its wireframe content with their own name,
+ * address and TBC figures. Local Japan shell; local nav active item: Our portfolio. Save as PDF prints (see the
+ * "Print" block in app/globals.css); data-print="hide" marks what the printout leaves out.
  */
 export default async function JapanPropertyDetailPage({ params }: Params) {
   const { slug } = await params;
@@ -69,41 +67,51 @@ export default async function JapanPropertyDetailPage({ params }: Params) {
         address={p.address}
         actions={
           <div data-print="hide" className="flex shrink-0 flex-wrap gap-2 self-start md:self-auto">
-            <ShareMenu title={`${p.name} | ESR Japan`} text={shareText} copy={D.share} panelClassName="left-0 md:left-auto md:right-0" />
+            <ShareMenu
+              title={`${p.name} | ESR Japan`}
+              text={shareText}
+              copy={D.share}
+              channels={D.shareChannels}
+              panelClassName="left-0 md:left-auto md:right-0"
+            />
             <SavePdfButton label={D.savePdf} />
           </div>
         }
       />
 
-      <PropertyMedia gallery={D.gallery} name={p.name} />
+      <PropertyMedia gallery={D.gallery} name={p.name} links={D.mediaLinks} />
 
-      {/* "Overview" (1507:52125): key distances, then About with Enquire now and the three downloads beside the key facts */}
-      <section aria-labelledby="property-about" className={`${GUTTER} flex flex-col pb-14 pt-2 md:gap-7 md:pb-16 lg:pb-[72px]`}>
-        <KeyDistances stats={D.distances} />
-        <div data-print="stack" className="flex flex-col gap-5 pt-[72px] md:pt-4 lg:flex-row lg:items-start lg:gap-16 lg:pt-0">
-          <div className="flex min-w-0 flex-1 flex-col gap-5 lg:gap-3">
-            <h2 id="property-about" className="text-[28px] font-bold leading-[1.18] text-ink md:text-[30px] lg:text-[32px] lg:leading-[1.15]">
-              {D.aboutTitle}
-            </h2>
-            <p className="text-[15px] leading-[1.5] text-muted lg:text-[17px]">{propertyAbout(p)}</p>
-            {/* CTA row: one row at 1440; Enquire now above the downloads at 768 and 1280; all stacked at 390 and 1024 (narrow column) */}
-            <div data-print="hide" className="flex flex-col gap-3 md:items-start lg:items-stretch lg:pt-2 xl:items-start min-[1440px]:flex-row">
-              <EnquireButton label={D.enquireNow} />
-              <div className="flex flex-col gap-3 md:flex-row md:flex-wrap lg:flex-col xl:flex-row">
-                <DownloadButtons files={D.downloads.files} property={p.name} />
-              </div>
-            </div>
+      {/* "Overview" (1507:52125): About, the key distances under it, then Enquire now and the Downloads dropdown. 390
+          (1507:59016 / 1507:58999): the CTAs come before the distances. */}
+      <section aria-labelledby="property-about" className={`${GUTTER} pb-14 pt-4 md:pb-16 md:pt-2 lg:pb-[72px]`}>
+        <div data-print="stack" className="flex flex-col gap-5 lg:gap-3">
+          <h2 id="property-about" className="text-[28px] font-bold leading-[1.18] text-ink md:text-[30px] lg:text-[32px] lg:leading-[1.15]">
+            {D.aboutTitle}
+          </h2>
+          <p className="text-[15px] leading-[1.5] text-muted lg:text-[17px]">{propertyAbout(p)}</p>
+          <div className="order-4 md:order-none">
+            <KeyDistances stats={D.distances} />
           </div>
-          <KeyFacts facts={propertyKeyFacts(p)} label={`Key facts: ${p.name}`} />
+          <div data-print="hide" className="order-3 flex flex-col gap-3 md:order-none md:flex-row md:items-start lg:pt-2">
+            <EnquireButton label={D.enquireNow} />
+            <DownloadsDropdown label={D.downloads.label} menu={D.downloads.menu} property={p.name} />
+          </div>
         </div>
       </section>
 
-      <FeaturesAndAmenities copy={D.features} />
-      <AvailableSpace copy={D.space} property={p.name} />
+      {/* 390 (1273:90949): Available space comes before Features and amenities */}
+      <div className="flex flex-col">
+        <div className="max-md:order-2">
+          <FeaturesAndAmenities copy={D.features} />
+        </div>
+        <div className="max-md:order-1">
+          <AvailableSpace copy={D.space} property={p.name} />
+        </div>
+      </div>
       <StickyEnquire
         name={p.name}
         shareText={shareText}
-        copy={{ cta: D.sticky.cta, savePdf: D.savePdf, downloads: D.downloads, share: D.share }}
+        copy={{ cta: D.sticky.cta, savePdf: D.savePdf, downloads: D.downloads, share: D.share, shareChannels: D.shareChannels }}
       />
       <LocationMap map={D.map} name={p.name} />
 
@@ -112,9 +120,9 @@ export default async function JapanPropertyDetailPage({ params }: Params) {
           id={ENQUIRY_ID}
           title={D.enquiry.title}
           body={D.enquiry.body}
-          company={false}
           phone
           optIn={D.enquiry.optIn}
+          prefs={D.enquiry.prefs}
           submitLabel={D.enquiry.submitLabel}
           success={D.enquiry.success}
           aside={<EnquiryContacts contacts={D.enquiry.contacts} />}

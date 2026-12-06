@@ -12,12 +12,6 @@ export const JOB_ALERTS_INTRO = {
 
 export const JOB_ALERTS_FORM = {
   market: { label: "Market", placeholder: "Select markets", options: NAV_MARKETS.map((m) => m.name) },
-  area: {
-    label: "Area of interest",
-    placeholder: "Select an area",
-    options: ["Investment management", "Development", "Leasing and asset management", "Data centres", "Corporate functions"],
-  },
-  frequency: { label: "Frequency", options: ["Instantly", "Weekly digest"], defaultValue: "Instantly" },
   consent: "By checking this box, I agree to receive job alerts and recruitment updates from ESR. You can unsubscribe at any time.",
   submitLabel: "Sign up for alerts",
   success: {

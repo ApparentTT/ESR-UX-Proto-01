@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
+import { FormBlock } from "@/components/sections/forms/FormBlock";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { HomeHero } from "@/components/sections/blocks/HomeHero";
 import { SplitStatement } from "@/components/sections/blocks/SplitStatement";
@@ -58,6 +59,8 @@ export default function HomePage() {
       {/* §9 Explore more about us */}
       <SectionHeading title={HOME_EXPLORE_HEADING} />
       <MediaCardGrid variant="explore2" cards={HOME_EXPLORE_CARDS} />
+      {/* "Stay up to date": the general sign-up above the footer (Forms Journey 11, LeadCapture 1989:23150) */}
+      <FormBlock variant="generalSignUp" />
     </PageShell>
   );
 }

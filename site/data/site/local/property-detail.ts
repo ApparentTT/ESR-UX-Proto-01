@@ -15,7 +15,8 @@
  *
  * Plain module (no imports from ./shared, which imports jpPropertyHref from here).
  */
-import type { EnquirySuccessCopy } from "@/components/sections/forms/formPresets";
+import { OPT_IN_COPY, PROPERTY_ENQUIRY_SUCCESS } from "@/components/sections/forms/formPresets";
+import type { PrefSignup } from "@/components/sections/forms/preferenceStore";
 import { SHARE_COPY } from "@/data/site/share";
 
 /* ------------------------------------------------------------- properties */
@@ -179,13 +180,31 @@ export const JP_PROPERTY_DETAIL = {
   /** Beside Share: prints the page (the print stylesheet in app/globals.css gives a clean single column) */
   savePdf: "Save as PDF",
   /**
-   * The three downloads, stepped out beside Enquire now (and in the sticky bar). The files are not part of the
-   * prototype: each is an inert link. `label` titles the mobile sticky bar's Downloads sheet.
+   * Downloads. `files`: the three in the sticky bar (1507:60324) and its mobile sheet (1674:85506). `menu`: the
+   * "Downloads" dropdown beside Enquire now (1674:15985, open state 1507:59421), grouped Brochures / Floor plans
+   * with one file per building and "Download all as a zip". The files are not part of the prototype: inert links.
    */
   downloads: {
     label: "Downloads",
     files: ["Estate brochure", "Building brochure", "Building floor plan"],
+    menu: {
+      groups: [
+        { label: "Brochures", files: ["Estate brochure", "[Building] brochure"] },
+        { label: "Floor plans", files: ["[Building A] floor plan", "[Building B] floor plan", "[Building C] floor plan"] },
+      ],
+      meta: "PDF · [X] MB",
+      zip: "Download all as a zip",
+    },
   },
+  /**
+   * "Media links" under the photos (1507:52114): the flythrough video, the virtual tour (markets that have one) and
+   * the estate's own website. None is part of the prototype: inert.
+   */
+  mediaLinks: [
+    { label: "Watch flythrough", icon: "play_circle", href: null },
+    { label: "Virtual tour", icon: "map", href: null },
+    { label: "Visit estate website", icon: "open_in_new", href: null },
+  ] as { label: string; icon: string; href: string | null }[],
   /** "Features and amenities" (1507:52171): three groups, drawn open */
   features: {
     title: "Features and amenities",
@@ -193,9 +212,9 @@ export const JP_PROPERTY_DETAIL = {
     sustainability: {
       label: "Sustainability",
       rating: { title: "[Rating scheme and score]", body: "[Certification body and year, to be confirmed with ESR Japan]" },
-      awardsLabel: "Awards and certifications",
-      /** Award / certification logo placeholders */
-      awards: 4,
+      /** Text only (no logos): the certifications as a bullet list, then the key features as bullets with a line each */
+      certificationsLabel: "Certifications",
+      certifications: ["[Certification, e.g. CASBEE rank]", "[Certification]", "[Certification]"],
       cards: cards("Sustainability feature"),
     },
     property: { label: "Property features", items: Array.from({ length: 10 }, (_, i) => `[Property feature ${i + 1}]`) },
@@ -264,28 +283,31 @@ export const JP_PROPERTY_DETAIL = {
       { title: "Labour catchment", value: "[XX min]", body: "[One sentence on the surrounding labour catchment]", mobileOnly: true },
     ],
     directions: "Get directions",
-    // Review feedback: links to the estate's own page, which is not in the prototype (inert)
-    estate: { label: "Estate page", href: null },
+    // The estate page: Westlink Industry Park stands in for every estate in the prototype
+    estate: { label: "Estate page", href: "/portfolio/estates/westlink" as string | null },
   },
   /** "ContactAndEnquiry" (1507:52333): contacts beside the form */
   enquiry: {
     title: "Enquire about this property",
     body: "Talk to the ESR Japan leasing team about this facility.",
     contacts: CONTACTS,
-    optIn: "Keep me updated on ESR news and property availability",
+    // Forms Journey 05 (2261:1101): opt-in copy, on-submit state and the topics the opt-in adds
+    optIn: OPT_IN_COPY,
+    prefs: [
+      { scope: "local", topic: "spaceReport" },
+      { scope: "local", topic: "industrial" },
+      { scope: "local", topic: "news" },
+    ] satisfies PrefSignup[],
     submitLabel: "Enquire now",
-    success: {
-      title: "Thanks, your enquiry is with us",
-      body: "A member of the ESR Japan leasing team will be in touch within two business days. We have sent a copy to the email address you gave us.",
-      reference: "[XXXXXX]",
-      resetLabel: "Send another enquiry",
-    } satisfies EnquirySuccessCopy,
+    success: PROPERTY_ENQUIRY_SUCCESS,
   },
   relatedTitle: "Related properties",
   marketsTitle: "Looking in another market?",
   /** "OtherMarkets" (1507:52412). Other local sites are not part of the prototype: inert. */
   markets: ["Australia and New Zealand", "Greater China", "South Korea", "Singapore", "India"].map((label) => ({ label, href: null as string | null })),
   share: SHARE_COPY,
+  /** LINE and WeChat are offered on mobile only (Share open 1706:12485 vs the mobile Share sheet 1706:13570) */
+  shareChannels: { linkedin: true, x: true, line: "mobile", wechat: "mobile" } as const,
   sticky: { cta: "Enquire now" },
 };
 
@@ -305,16 +327,4 @@ export function relatedProperties(current: JpProperty): RelatedPropertyCardData[
       meta: `${p.published?.type ?? "Logistics"}  ·  ${p.published ? p.published.gfa : "[GFA TBC]"}`,
       href: `${PROPERTIES_PAGE}/${p.slug}`,
     }));
-}
-
-/** Key facts beside About (1507:52151): the published figures, or TBC placeholders */
-export function propertyKeyFacts(p: JpProperty): { label: string; value: string }[] {
-  const pub = p.published;
-  return [
-    { label: "Total size", value: pub?.gfa ?? "[GFA TBC]" },
-    { label: "Site area", value: pub?.siteArea ?? "[Site area TBC]" },
-    { label: "Type", value: pub?.type ?? "Logistics" },
-    { label: "Structure and floors", value: pub ? "In planning" : "[TBC]" },
-    { label: "Availability", value: pub ? pub.completion.replace("Completion ", "") : "[Status TBC]" },
-  ];
 }

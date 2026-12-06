@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Section } from "@/components/ui/Section";
 import { SearchField } from "@/components/ui/SearchField";
 import { AppliedChip } from "@/components/ui/Tag";
-import { NEWS_FILTER_COPY, NEWS_MARKETS, NEWS_SORTS, NEWS_TOPICS, NEWS_TYPES, type NewsMarket, type NewsSort, type NewsTopic, type NewsType } from "@/data/site/news";
+import { NEWS_FILTER_COPY, NEWS_MARKETS, NEWS_SORTS, NEWS_TYPES, type NewsMarket, type NewsSort, type NewsTopic, type NewsType } from "@/data/site/news";
 import { NewsFilterMenu } from "./NewsFilterMenu";
 import {
   EMPTY_NEWS_STATE,
@@ -43,8 +43,8 @@ type Navigate = (next: NewsSearchState, removal: boolean) => void;
 
 /**
  * B33 NewsSearchFilters (NEWS §2 / NSR §1). White band, 48 top / 32 bottom at desktop, 16px gap:
- * SearchField, then the filter bar: "Group or market", "Content type", "Topic", applied chips (market, type,
- * topic order), a spacer, then the sort trigger on the right. The bar wraps on narrow screens (sort stays
+ * SearchField, then the filter bar: "Group or market", "Content type", applied chips (market, type,
+ * and a topic from an old ?topic= link), a spacer, then the sort trigger on the right. The bar wraps on narrow screens (sort stays
  * right-aligned on its row) so the menus are never clipped by a scroll container.
  * Reads the URL with useSearchParams inside its own Suspense boundary; pages need no wrapper.
  */
@@ -123,7 +123,6 @@ function FiltersView({ state, copy, onNavigate, restoreFocus = false }: { state:
   const triggers: { key: NewsFilterKey; label: string; options: { id: string; label: string }[] }[] = [
     { key: "market", label: copy.marketLabel, options: NEWS_MARKETS },
     { key: "type", label: copy.typeLabel, options: NEWS_TYPES },
-    { key: "topic", label: copy.topicLabel, options: NEWS_TOPICS },
   ];
 
   const chips = NEWS_FILTER_KEYS.flatMap((key) => {
@@ -142,7 +141,7 @@ function FiltersView({ state, copy, onNavigate, restoreFocus = false }: { state:
             </div>
           ))}
           {chips.length > 0 && (
-            // 390: chips get their own wrapping row under the triggers and sort; ≥768 they sit inline after "Topic".
+            // 390: chips get their own wrapping row under the triggers and sort; ≥768 they sit inline after "Content type".
             <div className="order-last flex w-full flex-wrap gap-2 md:contents">
               {chips.map(({ key, label }) => (
                 <AppliedChip

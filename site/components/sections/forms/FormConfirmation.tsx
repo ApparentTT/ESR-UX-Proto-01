@@ -59,11 +59,14 @@ export function ErrorSummary({ count, className = "" }: { count: number; classNa
 export function SubmitButton({
   sending,
   label,
+  sendingLabel = "Sending",
   variant,
   className = "",
 }: {
   sending: boolean;
   label: string;
+  /** Loading label (default "Sending"; the Preference centre says "Saving") */
+  sendingLabel?: string;
   variant?: ButtonVariant;
   className?: string;
 }) {
@@ -73,14 +76,14 @@ export function SubmitButton({
         {sending ? (
           <>
             <Icon name="progress_activity" size={18} className="spin" />
-            Sending
+            {sendingLabel}
           </>
         ) : (
           label
         )}
       </Button>
       <span aria-live="polite" className="sr-only">
-        {sending ? "Sending your enquiry" : ""}
+        {sending ? (sendingLabel === "Sending" ? "Sending your enquiry" : sendingLabel) : ""}
       </span>
     </>
   );

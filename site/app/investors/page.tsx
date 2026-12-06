@@ -18,7 +18,7 @@ import { INV_INTRO } from "@/data/site/pages/investors";
 
 export const metadata: Metadata = { title: "Invest with ESR | ESR — website prototype" };
 
-/** /investors (INV): Group_InvestWithESR. Header active item: Investor. */
+/** /investors (INV): Group_InvestWithESR (1289:99831, mob 1289:99832). Header active item: Investment management. */
 export default function InvestorsPage() {
   return (
     <PageShell>
@@ -26,19 +26,18 @@ export default function InvestorsPage() {
       <PageIntro title={INV_INTRO.title} body={INV_INTRO.body} />
       {/* §2 "Strategy" image (the hidden text column is not built) */}
       <FullWidthImage />
-      {/* §3 "Our investment track record": bold5 stats + AUM stacked bar chart */}
+      {/* §3 "Our investment track record": bold5 stats (the AUM chart was removed) */}
       <TrackRecord {...TRACK_RECORD} />
-      {/* §4 "Investment product suite": asset classes + listed REITs */}
+      {/* §4 "Investment product suite": six product types + the listed REITs panel (REITs link out) */}
       <ProductSuite {...INV_PRODUCT_SUITE} />
-      {/* §5 "Flagship funds across the group" (id flagship-funds: the header and footer "Our funds" links land here).
-          The "Our funds" filters and fund table were removed in the client feedback round. */}
+      {/* §5 "Flagship funds by product type" (id flagship-funds: the header and footer "Our funds" links land here) */}
       <FundCards {...INV_FLAGSHIP_FUNDS} />
-      {/* §7 "Our investors" logo strip */}
+      {/* §6 "Our investors" logo strip */}
       <LogoMarquee {...INV_INVESTORS} />
-      {/* §8a–b "The latest from across our markets" */}
+      {/* §7 "The latest from across our markets" */}
       <SectionHeading {...LATEST_HEADINGS.investors} />
       <NewsCardRow cards={INV_LATEST} />
-      {/* §9 */}
+      {/* §8 */}
       <FormBlock variant="investorEnquiry" />
     </PageShell>
   );

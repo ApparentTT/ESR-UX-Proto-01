@@ -19,7 +19,7 @@ export const SCS_CASE_STUDIES: CaseStudyCardData[] = [
   },
   {
     eyebrow: "Future-ready solutions  ·  Australia",
-    title: "Delivering EV infrastructure in new developments",
+    title: "Delivering EV infrastructure in new Development",
     excerpt: "Charging across development sites, including a solar powered station at Horsley.",
     cta: "Find out more",
     href: null,

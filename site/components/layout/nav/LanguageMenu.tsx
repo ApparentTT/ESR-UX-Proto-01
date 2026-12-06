@@ -18,7 +18,7 @@ const KEYS: Record<string, "first" | "last" | "next" | "prev"> = { ArrowDown: "n
 
 /**
  * The group site's language dropdown (header, next to Find your market): a small white list under its
- * "EN" button, one link per group language, the current one (English) Bold with a check. English stays on
+ * "EN" button, one link per group language named in its own language, the current one (English) Bold with a check. English stays on
  * the page; the other three are not part of the prototype (inert notice). Arrow keys, Home and End move
  * between the options; Escape and focus leaving close it (SiteHeader).
  */
@@ -46,7 +46,7 @@ export function LanguageMenu({ id, labelledBy, animate }: { id: string; labelled
               aria-current={l.current ? "true" : undefined}
               className={`focus-inset flex h-10 items-center justify-between gap-3 px-4 text-[14px] leading-5 hover:bg-surface ${l.current ? "font-bold text-ink" : "font-medium text-body"}`}
             >
-              {l.text}
+              <span lang={l.lang}>{l.text}</span>
               {l.current && <Icon name="check" size={18} className="text-ink" />}
             </SmartLink>
           </li>
