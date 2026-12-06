@@ -307,7 +307,8 @@ export const JP_PROPERTY_DETAIL = {
   markets: ["Australia and New Zealand", "Greater China", "South Korea", "Singapore", "India"].map((label) => ({ label, href: null as string | null })),
   share: SHARE_COPY,
   /** LINE and WeChat are offered on mobile only (Share open 1706:12485 vs the mobile Share sheet 1706:13570) */
-  shareChannels: { linkedin: true, x: true, line: "mobile", wechat: "mobile" } as const,
+  // Share options by market (1508:33350 board): Copy link + Email everywhere; Japan adds LINE on mobile only
+  shareChannels: { line: "mobile" } as const,
   sticky: { cta: "Enquire now" },
 };
 

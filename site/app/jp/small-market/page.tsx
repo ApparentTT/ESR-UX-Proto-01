@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LocalPageShell } from "@/components/layout/local/LocalPageShell";
-import { FormBlock } from "@/components/sections/forms/FormBlock";
+import { ContactEnquiryForm } from "@/components/sections/forms/ContactEnquiryForm";
+import { CONTACT_ENQUIRY_FORM } from "@/data/site/offices";
 import { SectionHeading } from "@/components/sections/SectionHeading";
 import { SplitStatement } from "@/components/sections/blocks/SplitStatement";
 import { BentoAccordion } from "@/components/sections/carousels/BentoAccordion";
@@ -52,8 +53,8 @@ export default function SmallMarketHomePage() {
       {/* Explore more about us */}
       <SectionHeading title={JP_HOME_EXPLORE_HEADING} />
       <MediaCardGrid variant="explore2" cards={JP_HOME_EXPLORE_CARDS} />
-      {/* Stay up to date: the general sign-up above the footer */}
-      <FormBlock variant="generalSignUp" />
+      {/* "Send us a message": the general enquiry above the footer (Forms Journey 10, as on Contact us) */}
+      <ContactEnquiryForm {...CONTACT_ENQUIRY_FORM} id="send-us-a-message" />
     </LocalPageShell>
   );
 }
