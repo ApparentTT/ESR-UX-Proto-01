@@ -11,6 +11,7 @@ import { StatRow } from "@/components/sections/stats/StatRow";
 import { MarketCards } from "@/components/sections/cards/MarketCards";
 import { NewsCardRow } from "@/components/sections/cards/NewsCardRow";
 import { MediaCardGrid } from "@/components/sections/cards/MediaCardGrid";
+import { SpaceReportBand } from "@/components/sections/home/SpaceReportBand";
 import { HOME_EXPLORE_CARDS } from "@/components/sections/cards/presets";
 import { HOME_STATS, HOME_FOOTNOTES } from "@/data/site/stats";
 import { PORT_OUR_ASSETS } from "@/data/site/bentoAccordion";
@@ -22,6 +23,7 @@ import {
   HOME_INVEST,
   HOME_CASE_STUDY,
   HOME_EXPLORE_HEADING,
+  HOME_SPACE_REPORT,
 } from "@/data/site/pages/home";
 
 export const metadata: Metadata = { title: "Home | ESR — website prototype" };
@@ -61,6 +63,8 @@ export default function HomePage() {
       <MediaCardGrid variant="explore2" cards={HOME_EXPLORE_CARDS} />
       {/* "Stay up to date": the general sign-up above the footer (Forms Journey 11, LeadCapture 1989:23150) */}
       <FormBlock variant="generalSignUp" />
+      {/* Group Space Report download (Space Report — Band 2188:34411), between the sign-up and the footer */}
+      <SpaceReportBand {...HOME_SPACE_REPORT} />
     </PageShell>
   );
 }

@@ -9,6 +9,7 @@ import { ResultsList } from "./ResultsList";
 import { FakeMap } from "./FakeMap";
 import { MapCarousel, CAROUSEL_HEIGHT } from "./MapCarousel";
 import { EmptyState } from "./EmptyState";
+import { SearchBreadcrumb } from "./SearchBreadcrumb";
 import { EMPTY_FILTERS, filterProperties, filterSummary, nearbyProperties, scopeLabel, sortProperties, type Bbox } from "@/lib/filters";
 import { useSearchState } from "@/lib/useSearchState";
 import { useInfiniteBatches } from "@/lib/useInfiniteBatches";
@@ -16,6 +17,12 @@ import { DESKTOP_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { pageScale } from "@/lib/pageScale";
 
 const PROTOTYPE_PARAMS = ["panel", "view", "demo", "draw"];
+
+/** Page offset of the filter bar's resting place (just under the breadcrumb), where the sticky bar parks at the top. */
+function barAnchorTop() {
+  const el = document.querySelector<HTMLElement>("[data-bar-anchor]");
+  return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+}
 
 export function SearchExperience() {
   const { filters, sort, setFilters, setSort, params } = useSearchState();
@@ -121,8 +128,7 @@ export function SearchExperience() {
         0;
       window.scrollTo({ top: pane.getBoundingClientRect().top + window.scrollY - barH - 16 });
     } else {
-      const main = document.getElementById("main");
-      if (main) window.scrollTo({ top: main.offsetTop });
+      window.scrollTo({ top: barAnchorTop() });
     }
   }, []);
 
@@ -190,6 +196,8 @@ export function SearchExperience() {
 
   return (
     <>
+      <SearchBreadcrumb />
+      <div data-bar-anchor aria-hidden="true" />
       <FilterBar
         filters={filters}
         onApply={setFilters}
@@ -199,8 +207,7 @@ export function SearchExperience() {
         onToggleView={() => {
           setView((v) => (v === "list" ? "map" : "list"));
           // Park the sticky bar at the top so the map or list fills the screen below it.
-          const main = document.getElementById("main");
-          if (main) window.scrollTo({ top: main.offsetTop });
+          window.scrollTo({ top: barAnchorTop() });
         }}
       />
       {/* The mobile map view opts out of scroll anchoring: when the chip row appears or goes after

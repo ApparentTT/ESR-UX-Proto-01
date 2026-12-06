@@ -5,24 +5,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/Container";
 import { Icon } from "@/components/ui/Icon";
-import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { AllFiltersPanel } from "@/components/search/panels/AllFiltersPanel";
 import { applySuggestion } from "@/components/search/panels/LocationPanel";
 import { PropertyCard } from "@/components/search/PropertyCard";
+import { SearchBreadcrumb } from "@/components/search/SearchBreadcrumb";
 import { withExpandedFirst } from "@/components/search/ResultsList";
 import { FakeMap } from "@/components/search/FakeMap";
-import { PREFECTURES } from "@/data/locations";
-import { PROPERTY_TYPES, type PropertyTypeId } from "@/data/types";
 import { PROPERTIES } from "@/data/properties";
 import {
   EMPTY_FILTERS,
   activeGroupCount,
   countMatching,
   locationSuggestions,
-  prefectureCounts,
   searchHref,
   sortProperties,
-  typeCounts,
   type Filters,
   type Suggestion,
 } from "@/lib/filters";
@@ -37,8 +33,11 @@ const POPULAR: { label: string; filters: Partial<Filters> }[] = [
   { label: "Available now", filters: { avail: "now" } },
 ];
 
-const BROWSE_TYPES: PropertyTypeId[] = ["logistics", "office"];
-
+/**
+ * Property search "01 first visit" (Figma 1340:45793; mobile 1996:38720): breadcrumb, "Find space for your business"
+ * with the search field, Filters (the all filters panel) and Search, the popular searches, then (desktop) the newest
+ * properties beside the map. The Browse by prefecture and Browse by property type sections are no longer drawn.
+ */
 export function FirstVisit() {
   const router = useRouter();
   const isSheet = useMediaQuery(SHEET_QUERY);
@@ -62,8 +61,6 @@ export function FirstVisit() {
   };
   const pick = (s: Suggestion) => go(applySuggestion({ ...chosen, q: "" }, s));
 
-  const prefCounts = prefectureCounts(EMPTY_FILTERS);
-  const tCounts = typeCounts(EMPTY_FILTERS);
   const chosenCount = activeGroupCount(chosen);
 
   // Desktop preview of the newest properties with the map, as in the wireframe.
@@ -96,9 +93,10 @@ export function FirstVisit() {
   return (
     <>
       <section className="bg-surface">
-        <Container className="pb-8 pt-10 md:pb-10 md:pt-14">
+        <SearchBreadcrumb bg="surface" />
+        <Container className="pb-8 pt-6 md:pb-10 md:pt-8">
           <h1 className="text-[32px] font-semibold leading-[1.15] tracking-tight md:text-[28px]">Find space for your business</h1>
-          <p className="mt-3 text-[15px] text-muted-surface md:mt-2">Search warehouses, business parks and data centres across {MARKET.name}.</p>
+          <p className="mt-3 text-[15px] text-muted-surface md:mt-2">Search industrial, logistics and office space across {MARKET.name}.</p>
 
           <form onSubmit={submit} role="search" className="mt-7 flex flex-col gap-3 md:mt-8 md:flex-row">
             <div className="relative md:flex-1">
@@ -259,60 +257,6 @@ export function FirstVisit() {
             </div>
           </Container>
         )}
-      </section>
-
-      <section aria-labelledby="browse-pref" className="bg-white">
-        <Container className="py-12 md:py-14">
-          <h2 id="browse-pref" className="text-2xl font-semibold tracking-tight md:text-[26px]">
-            Browse by {MARKET.regionLabel}
-          </h2>
-          <p className="mt-2 hidden text-[15px] text-muted md:block">
-            Region labels change by market: prefectures in Japan, provinces in Korea and China, districts in Hong Kong and Singapore.
-          </p>
-          <ul className="mt-6 grid grid-cols-1 md:mt-8 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
-            {PREFECTURES.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={searchHref({ ...EMPTY_FILTERS, pref: [p.id] })}
-                  className="group flex min-h-14 items-center justify-between border-b border-line text-base md:h-[100px] md:rounded-card md:border md:px-6 md:hover:border-ink"
-                >
-                  <span className="font-medium md:font-normal">{p.name}</span>
-                  <span className="flex items-center gap-4 text-sm tabular-nums text-muted">
-                    <span>
-                      {prefCounts[p.id]}
-                      <span className="sr-only"> properties</span>
-                    </span>
-                    <Icon name="arrow_forward" className="text-ink transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      <section aria-labelledby="browse-type" className="bg-white">
-        <Container className="pb-14 md:pb-16">
-          <h2 id="browse-type" className="text-2xl font-semibold tracking-tight md:text-[26px]">
-            Browse by property type
-          </h2>
-          <ul className="mt-6 grid grid-cols-1 gap-4 md:mt-8 md:grid-cols-2 md:gap-5">
-            {BROWSE_TYPES.map((id) => {
-              const t = PROPERTY_TYPES.find((x) => x.id === id)!;
-              return (
-                <li key={id}>
-                  <Link href={searchHref({ ...EMPTY_FILTERS, type: [id] })} className="group block overflow-hidden rounded-card border border-line hover:border-ink">
-                    <ImagePlaceholder className="aspect-[325/176] w-full" />
-                    <span className="block px-5 py-4">
-                      <span className="block text-[17px] font-medium">{t.plural}</span>
-                      <span className="mt-1 block text-sm text-muted">{tCounts[id]} properties</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </Container>
       </section>
 
       <AllFiltersPanel

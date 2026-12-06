@@ -1,7 +1,8 @@
 /**
- * Page-only copy for /portfolio/data-centres/leadership (DC leadership, client feedback round): the intro,
- * the data centre leaders (same card pattern as Our leadership, data/site/leaders.ts) and the contact band.
- * Team and bios from ESR's data centre leadership content (Oct 2026), CEO first.
+ * Page-only copy for /portfolio/data-centres/leadership (Figma DataCentre_Leadership 1697:89429, mob 1697:90152): the intro,
+ * the data centre leaders (Our leadership card pattern, data/site/leaders.ts) grouped as the management team and
+ * regional leadership (Australia, Japan, Korea), and the contact band.
+ * Team and bios from ESR's data centre leadership content (Oct 2026), in the drawn order.
  */
 import type { ContactCtaBandProps } from "@/components/sections/forms/ContactCtaBand";
 import type { Leader } from "@/data/site/leaders";
@@ -12,6 +13,7 @@ export const DC_LEAD_INTRO = {
 };
 
 const GROUP = "Data centre management team";
+const REGIONAL = "Regional leadership";
 
 export const DC_LEADERS: Leader[] = [
   {
@@ -19,13 +21,6 @@ export const DC_LEADERS: Leader[] = [
     name: "Dalmar Sheikh",
     title: "Chief Executive Officer, Data Centres",
     bio: "Responsible for the overall leadership, strategy and performance of ESR's global data centre platform, spanning investment, development, leasing and operations across all markets. Previously Chief Operating Officer at CtrlS Datacenters, with senior leadership roles at Actis, DataSphere Advisory and Amazon Web Services, including APAC Director and Regional Leader. More than 20 years of experience across data centres, digital infrastructure and technology.",
-    hasAreaButton: false,
-  },
-  {
-    group: GROUP,
-    name: "Junseo Park",
-    title: "Director of Data Centres, Korea",
-    bio: "Responsible for the overall leadership of ESR's data centre platform in Korea, overseeing development and delivery and setting the strategic direction for the platform's growth. Previously Director at Digital Realty, responsible for its APAC expansion, site selection, market strategy, platform and asset acquisition, and strategic partnerships. More than 18 years of experience in infrastructure and real estate investments across diverse markets, including 7 years in the data centre industry.",
     hasAreaButton: false,
   },
   {
@@ -57,23 +52,33 @@ export const DC_LEADERS: Leader[] = [
     hasAreaButton: false,
   },
   {
-    group: GROUP,
+    group: REGIONAL,
+    name: "Lucy Guerin",
+    title: "Director of Data Centres, Australia",
+    bio: "Responsible for leading ESR's data centre business in Australia. Previously responsible for Microsoft's data centre metro and site-specific delivery strategies, site due diligence, engagement with authorities, utility infrastructure delivery, offsite works, permitting, planning and environmental work, delivering Microsoft data centres across APAC. More than 20 years of experience delivering infrastructure and large property portfolios across diverse markets, including 5 years in the data centre sector.",
+    hasAreaButton: false,
+  },
+  {
+    group: REGIONAL,
     name: "Frank Boyland",
     title: "Senior Director, Data Centres, Japan",
     bio: "Oversees all aspects of ESR's data centre strategy, development and delivery in Japan, including ESR's joint ventures. Previously led Fusion Systems Japan's IT infrastructure and managed services business, including multiple data centre projects across Asia, and served as Head of Asia for Trade and Investment for the Scottish Government. More than 35 years of experience in semiconductor design, engineering and business, 27 of them in APAC.",
     hasAreaButton: false,
   },
   {
-    group: GROUP,
-    name: "Lucy Guerin",
-    title: "Director of Data Centres, Australia",
-    bio: "Responsible for leading ESR's data centre business in Australia. Previously responsible for Microsoft's data centre metro and site-specific delivery strategies, site due diligence, engagement with authorities, utility infrastructure delivery, offsite works, permitting, planning and environmental work, delivering Microsoft data centres across APAC. More than 20 years of experience delivering infrastructure and large property portfolios across diverse markets, including 5 years in the data centre sector.",
+    group: REGIONAL,
+    name: "Junseo Park",
+    title: "Director of Data Centres, Korea",
+    bio: "Responsible for the overall leadership of ESR's data centre platform in Korea, overseeing development and delivery and setting the strategic direction for the platform's growth. Previously Director at Digital Realty, responsible for its APAC expansion, site selection, market strategy, platform and asset acquisition, and strategic partnerships. More than 18 years of experience in infrastructure and real estate investments across diverse markets, including 7 years in the data centre industry.",
     hasAreaButton: false,
   },
 ];
 
+/** Regional leaders' location labels, in DC_LEADERS order */
+export const DC_REGION_LABELS = ["Australia", "Japan", "Korea"];
+
 export const DC_LEAD_CONTACT_CTA: ContactCtaBandProps = {
-  title: "Talk to our data centre team",
-  body: "Tell us what you need and we'll put you in touch with the right people in your market.",
+  title: "Talk to us about your next facility",
+  body: "Tell us what you need and we'll put you in touch with the right team in your market.",
   cta: { label: "Contact us", href: "/contact" },
 };

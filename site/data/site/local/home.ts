@@ -6,6 +6,7 @@
 import type { MediaCardData } from "@/components/sections/cards/MediaCard";
 import type { NewsCardData } from "@/components/sections/cards/NewsCard";
 import type { LocalKeyStatsProps } from "@/components/sections/local/LocalKeyStats";
+import type { LocalPropertyCardData } from "@/components/sections/local/LocalPropertyCards";
 import { HOME_WHO_WE_ARE } from "@/data/site/pages/home";
 import { JP, JP_AUM_FOOTNOTE } from "./shared";
 
@@ -18,8 +19,8 @@ export const JP_HOME_HERO = {
 export const JP_HOME_WHO_WE_ARE = HOME_WHO_WE_ARE;
 
 /**
- * "Key stats / opt 2" (1110:53502). The toggle shows Local (Japan) first and by default; the figures are
- * indicative (Japan figures match the Investment management menu) until ESR supplies them.
+ * "Key stats / opt 2" (1110:53502). The toggle shows Local (Japan) first and by default, with the drawn local
+ * figures; the Group figures are indicative until ESR supplies them.
  */
 export const JP_HOME_STATS: LocalKeyStatsProps = {
   title: "Scale that delivers",
@@ -33,10 +34,10 @@ export const JP_HOME_STATS: LocalKeyStatsProps = {
       { value: "1,900+", label: "In-house experts" },
     ],
     local: [
-      { value: "US $21.6B", label: "Total assets under management", sup: 1 },
-      { value: "1.9m sqm", label: "Gross floor area" },
-      { value: "620,000 sqm", label: "Development pipeline" },
-      { value: "380+", label: "In-house experts" },
+      { value: "US $31.8B", label: "Total assets under management", sup: 1 },
+      { value: "4.7m sqm", label: "Gross floor area" },
+      { value: "XX sqm", label: "Development pipeline" },
+      { value: "XX", label: "In-house experts" },
     ],
   },
   footnotes: [JP_AUM_FOOTNOTE],
@@ -80,4 +81,45 @@ export const JP_HOME_EXPLORE_HEADING = "Explore more about us";
 export const JP_HOME_EXPLORE_CARDS: MediaCardData[] = [
   { title: "About us", body: "Description", href: JP.about },
   { title: "Our people", body: "Description", href: null },
+];
+
+/* ---------------------------------------------------------------------------------------------------------
+ * /jp/small-market: the local homepage template for a market with fewer than 10 properties
+ * (R2_Local_homepage_<10Properties 2276:814; mobile 1806:22059), drawn for Greater China and kept verbatim.
+ * No property search bar: the utility bar's "Find properties" goes to the property search, and the
+ * market's few properties show as a carousel.
+ * ------------------------------------------------------------------------------------------------------- */
+
+/** 1806:21782 */
+export const SMALL_HOME_HERO = {
+  title: "Greater China",
+  sub: "Worem ipsum dolor sit amet, consectetur adipiscing elit. Etiam eu turpis molestie, dictum est a, mattis tellus.",
+};
+
+/** 1987:23198 + 1987:23199: property pages are not part of the prototype for this market (inert) */
+export const SMALL_HOME_PROPERTIES: { title: string; cards: LocalPropertyCardData[] } = {
+  title: "Properties",
+  cards: [
+    { country: "China", status: "Available now", title: "Taicang Dongyouyue Industrial Park, Suzhou, Jiangsu Province", type: "Industrial", size: "227,266 sqm", href: null },
+    { country: "China", status: "Available now", title: "Shanghai Qingpu Logistics Park, Shanghai", type: "Logistics", size: "92,803 sqm", href: null },
+    { country: "Hong Kong", status: "Available now", title: "Kwai Chung Logistics Centre, Kwai Chung, Hongkong SAR", type: "Logistics", size: "55,245 sqm", href: null },
+    { country: "China", status: "Available now", title: "Daling Vehicle Logistics Park, Gongzhuling, Jilin Province", type: "Logistics", size: "~118,500 sqm", href: null },
+  ],
+};
+
+/** "Key stats / opt 3" (1806:21834): the same figures as the Japan homepage */
+export const SMALL_HOME_STATS: LocalKeyStatsProps = JP_HOME_STATS;
+
+/** 1806:21960 */
+export const SMALL_HOME_LATEST_HEADING = {
+  title: "The latest from Greater China",
+  sub: "Quis nis ullarper vestibulum eros. Suspendisse lacus lectus molestie id et, nibh tellus in.",
+  link: { label: "Explore the latest", href: JP.news },
+};
+
+/** 1806:21968: articles of another market's site (inert) */
+export const SMALL_HOME_LATEST: NewsCardData[] = [
+  { date: "6 August 2026", meta: "Press release · Greater China", title: "ESR Exceeds US$2 Billion Refinancing Target as Lenders Back Long-Term Growth Strategy", href: null },
+  { date: "15 May 2026", meta: "Case study · Greater China", title: "Building core logistics that endures", href: null },
+  { date: "15 May 2026", meta: "News · Greater China", title: "ESR appoints Justin Gabbani as  Head of Group Fund Management", href: null },
 ];

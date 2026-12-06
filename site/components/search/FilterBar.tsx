@@ -199,6 +199,23 @@ export function FilterBar({ filters, onApply, openPanel, onOpenPanel, view, onTo
     </button>
   );
 
+  // "Save search" (bookmark_add, beside Filters at 768+): the URL already carries the search, so the prototype only
+  // shows the saved state. A new search can be saved again.
+  const [savedKey, setSavedKey] = useState<string | null>(null);
+  const searchKey = JSON.stringify(filters);
+  const saved = savedKey === searchKey;
+  const saveButton = (
+    <button
+      type="button"
+      aria-pressed={saved}
+      onClick={() => setSavedKey(saved ? null : searchKey)}
+      className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-btn border bg-white px-3.5 text-sm transition-colors hover:border-ink ${saved ? "border-ink" : "border-line"}`}
+    >
+      <Icon name={saved ? "bookmark_added" : "bookmark_add"} size={20} />
+      {saved ? "Search saved" : "Save search"}
+    </button>
+  );
+
   const clearLocation = () => onApply({ ...filters, q: "", pref: [], area: null });
 
   return (
@@ -293,22 +310,28 @@ export function FilterBar({ filters, onApply, openPanel, onOpenPanel, view, onTo
                 {availPill}
               </div>
               <div className="hidden flex-1 lg:block" />
+              {saveButton}
               {filtersButton}
             </>
           )}
         </div>
 
-        {/* Mobile row 2: Filters + dropdown pills, scrolls sideways */}
-        {isSheet && (
+        {/* Mobile row 2 (1996:38947): Filters, then the applied filter chips beside it, scrolling sideways */}
+        {isSheet ? (
           <div className="no-scrollbar -mx-6 mt-2.5 flex items-center gap-2 overflow-x-auto px-6">
             {filtersButton}
-            {typePill}
-            {sizePill}
-            {availPill}
+            <AppliedChips filters={filters} onApply={onApply} inline />
+            {/* The single-filter sheets (1996:39048, 39077, 39136) open from prototype links (?panel=type|size|avail);
+                their pills are not drawn on mobile, so they are kept but hidden (the sheets are portalled). */}
+            <div className="hidden">
+              {typePill}
+              {sizePill}
+              {availPill}
+            </div>
           </div>
+        ) : (
+          <AppliedChips filters={filters} onApply={onApply} />
         )}
-
-        <AppliedChips filters={filters} onApply={onApply} />
       </Container>
 
       <AllFiltersPanel

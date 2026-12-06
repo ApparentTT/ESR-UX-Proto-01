@@ -13,7 +13,7 @@ import { JP_TRACK_RECORD } from "@/data/site/trackRecord";
 import { JP_PRODUCT_SUITE } from "@/data/site/productSuite";
 import { JP_FLAGSHIP_FUNDS } from "@/data/site/flagshipFunds";
 import { INV_INVESTORS } from "@/data/site/logoMarquees";
-import { JP_INV_FORM, JP_INV_INTRO, JP_INV_LATEST, JP_INV_LATEST_HEADING } from "@/data/site/local/investors";
+import { JP_INV_INTRO, JP_INV_LATEST, JP_INV_LATEST_HEADING } from "@/data/site/local/investors";
 
 export const metadata: Metadata = { title: "Invest with ESR in Japan | ESR Japan — website prototype" };
 
@@ -40,8 +40,8 @@ export default function JapanInvestorsPage() {
       {/* "The latest from ESR Japan" */}
       <SectionHeading {...JP_INV_LATEST_HEADING} />
       <NewsCardRow cards={JP_INV_LATEST} />
-      {/* Enquiry form (investor preset with the Japan copy) */}
-      <FormBlock variant="investorEnquiry" title={JP_INV_FORM.title} body={JP_INV_FORM.body} />
+      {/* Enquiry form */}
+      <FormBlock variant="investorEnquiryLocal" />
     </LocalPageShell>
   );
 }

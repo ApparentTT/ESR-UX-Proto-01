@@ -4,8 +4,8 @@ import { useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { EMPTY_FILTERS, appliedChips, type Filters } from "@/lib/filters";
 
-/** Every applied filter as a removable chip. Scrolls sideways on mobile, wraps from tablet up. */
-export function AppliedChips({ filters, onApply }: { filters: Filters; onApply: (f: Filters) => void }) {
+/** Every applied filter as a removable chip. Scrolls sideways on mobile, wraps from tablet up. `inline`: no row of its own (mobile: beside Filters). */
+export function AppliedChips({ filters, onApply, inline = false }: { filters: Filters; onApply: (f: Filters) => void; inline?: boolean }) {
   const chips = appliedChips(filters);
   const listRef = useRef<HTMLUListElement>(null);
   if (!chips.length) return null;
@@ -20,7 +20,13 @@ export function AppliedChips({ filters, onApply }: { filters: Filters; onApply: 
   };
 
   return (
-    <div className="no-scrollbar -mx-6 mt-3 flex items-center gap-2 overflow-x-auto px-6 md:mx-0 md:mt-4 md:flex-wrap md:overflow-visible md:px-0">
+    <div
+      className={
+        inline
+          ? "flex shrink-0 items-center gap-2"
+          : "no-scrollbar -mx-6 mt-3 flex items-center gap-2 overflow-x-auto px-6 md:mx-0 md:mt-4 md:flex-wrap md:overflow-visible md:px-0"
+      }
+    >
       <h2 className="sr-only">Applied filters</h2>
       <ul ref={listRef} className="flex shrink-0 items-center gap-2 md:shrink md:flex-wrap">
         {chips.map((c, i) => (

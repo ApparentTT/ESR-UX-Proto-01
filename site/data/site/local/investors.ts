@@ -25,9 +25,3 @@ export const JP_INV_LATEST: NewsCardData[] = [
   { date: "1 July 2026", meta: "Case study  ·  Japan", title: "Norem ipsum dolor sit amet consectetur", href: "/jp/news/investors-latest-3" },
   { date: "1 July 2026", meta: "News · Japan", title: "Norem ipsum dolor sit amet consectetur", href: "/jp/news/investors-latest-4" },
 ];
-
-/** 1990:23802 (fields are the Forms agent's: the drawn form adds Company and Mobile number) */
-export const JP_INV_FORM = {
-  title: "Enquire about investing with ESR in Japan",
-  body: "Tell us what you’re looking for and our Japan capital partnerships team will come back to you.",
-};

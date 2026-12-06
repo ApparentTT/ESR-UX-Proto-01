@@ -20,7 +20,14 @@ import type { Leader } from "@/data/site/leaders";
  * Groups: Bold 24 titles over each group. `sharedRow` lays the first N groups side by side on one 3-column row (the
  * Independent Chair beside the Co-founders); the rest run four across. Untitled groups render without a heading.
  */
-export type LeaderCardGroup = { title?: string; leaders: Leader[] };
+export type LeaderCardGroup = {
+  title?: string;
+  leaders: Leader[];
+  /** Cards per row from 1024 (default 4; DC leadership's management team runs 5 across) */
+  columns?: 4 | 5;
+  /** A location label over each card, by index (DC leadership's regional leaders: "Australia", "Japan", "Korea") */
+  cardLabels?: string[];
+};
 
 export function LeaderCards({
   groups,
@@ -44,7 +51,9 @@ export function LeaderCards({
 
   const shared = groups.slice(0, sharedRow);
   const rest = groups.slice(sharedRow);
-  const card = (l: Leader, i: number) => <LeaderCard key={`${l.name}-${i}`} leader={l} showSummary={showSummary} onOpen={openBio} />;
+  const card = (l: Leader, i: number, label?: string) => (
+    <LeaderCard key={`${l.name}-${i}`} leader={l} showSummary={showSummary} onOpen={openBio} label={label} />
+  );
 
   return (
     <Section className={`pb-12 md:pb-16 lg:pb-20 ${className || "pt-2"}`} containerClassName="flex flex-col gap-12 lg:gap-14">
@@ -54,7 +63,7 @@ export function LeaderCards({
             <div key={g.title} className="flex flex-col gap-4 lg:gap-5" style={{ gridColumn: `span ${g.leaders.length}` }}>
               {g.title && <h2 className="text-[20px] font-semibold leading-[1.3] text-ink lg:text-[22px]">{g.title}</h2>}
               <ul role="list" className={`grid gap-6 md:grid-cols-2 lg:gap-6 ${g.leaders.length > 1 ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}>
-                {g.leaders.map(card)}
+                {g.leaders.map((l, i) => card(l, i))}
               </ul>
             </div>
           ))}
@@ -63,8 +72,11 @@ export function LeaderCards({
       {rest.map((g, gi) => (
         <div key={g.title ?? gi} className="flex flex-col gap-4 lg:gap-5">
           {g.title && <h2 className="text-[20px] font-semibold leading-[1.3] text-ink lg:text-[22px]">{g.title}</h2>}
-          <ul role="list" className="grid gap-6 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12">
-            {g.leaders.map(card)}
+          <ul
+            role="list"
+            className={`grid gap-6 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:gap-x-6 lg:gap-y-12 ${g.columns === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}
+          >
+            {g.leaders.map((l, i) => card(l, i, g.cardLabels?.[i]))}
           </ul>
         </div>
       ))}
@@ -83,31 +95,49 @@ function titleLines(l: Leader) {
   return Array.isArray(l.title) ? l.title : [l.title];
 }
 
-function LeaderCard({ leader: l, showSummary, onOpen }: { leader: Leader; showSummary: boolean; onOpen: (l: Leader, el: HTMLElement) => void }) {
+function LeaderCard({
+  leader: l,
+  showSummary,
+  onOpen,
+  label,
+}: {
+  leader: Leader;
+  showSummary: boolean;
+  onOpen: (l: Leader, el: HTMLElement) => void;
+  label?: string;
+}) {
   return (
-    <li className="flex gap-4 md:flex-col md:gap-0">
-      <div aria-hidden="true" className="h-[116px] w-24 shrink-0 rounded-control bg-line md:h-[300px] md:w-full lg:h-[340px]" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1 md:pt-5">
-        <h3 className="text-[17px] font-semibold leading-[1.3] text-ink md:text-[20px]">{l.name}</h3>
-        <p className="text-[14px] font-medium leading-[1.45] text-muted md:text-[15px]">
-          {titleLines(l).map((line, i) => (
-            <span key={i} className="block">
-              {line}
-            </span>
-          ))}
+    <li className={label ? "flex flex-col" : "flex gap-4 md:flex-col md:gap-0"}>
+      {label && (
+        <p className="mb-3 flex items-center gap-1.5 border-b border-line pb-2.5 text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-muted lg:mb-4">
+          <Icon name="location_on" size={16} />
+          {label}
         </p>
-        {showSummary && <p className="line-clamp-3 text-[14px] leading-[1.5] text-ink md:text-[15px]">{l.bio}</p>}
-        <div className="pt-2 md:pt-3">
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={(e) => onOpen(l, e.currentTarget)}
-            className={`group inline-flex items-center gap-1.5 text-[14px] font-medium leading-5 text-ink md:text-[15px] ${HIT}`}
-          >
-            <span className="group-hover:underline group-hover:underline-offset-4">Read full bio</span>
-            <span className="sr-only">: {l.name}</span>
-            <Icon name="arrow_forward" size={16} className="transition-transform group-hover:translate-x-0.5" />
-          </button>
+      )}
+      <div className={label ? "flex gap-4 md:flex-col md:gap-0" : "contents"}>
+        <div aria-hidden="true" className="h-[116px] w-24 shrink-0 rounded-control bg-line md:h-[300px] md:w-full lg:h-[340px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1 md:pt-5">
+          <h3 className="text-[17px] font-semibold leading-[1.3] text-ink md:text-[20px]">{l.name}</h3>
+          <p className="text-[14px] font-medium leading-[1.45] text-muted md:text-[15px]">
+            {titleLines(l).map((line, i) => (
+              <span key={i} className="block">
+                {line}
+              </span>
+            ))}
+          </p>
+          {showSummary && <p className="line-clamp-3 text-[14px] leading-[1.5] text-ink md:text-[15px]">{l.bio}</p>}
+          <div className="pt-2 md:pt-3">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(e) => onOpen(l, e.currentTarget)}
+              className={`group inline-flex items-center gap-1.5 text-[14px] font-medium leading-5 text-ink md:text-[15px] ${HIT}`}
+            >
+              <span className="group-hover:underline group-hover:underline-offset-4">Read full bio</span>
+              <span className="sr-only">: {l.name}</span>
+              <Icon name="arrow_forward" size={16} className="transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </div>
         </div>
       </div>
     </li>

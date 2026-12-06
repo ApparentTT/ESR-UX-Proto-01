@@ -1,5 +1,4 @@
 import { Section, type SectionBg } from "@/components/ui/Section";
-import { T } from "@/components/ui/type";
 
 /**
  * "Intro — 50/50" (Adjacent infrastructure "Fund mandate", Figma 2187:26831, mob 2187:26824): a Medium 32 heading in
@@ -21,7 +20,7 @@ export function SplitText({
   return (
     <Section bg={bg} id={id} aria-labelledby={headingId} className="py-12 md:py-16 lg:py-[72px]">
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-[30px]">
-        <h2 id={headingId} className={T.h32r.replace("font-normal", "font-medium")}>
+        <h2 id={headingId} className="text-[24px] font-medium leading-[1.2] text-ink md:text-[28px] lg:text-[32px]">
           {title}
         </h2>
         <div className="flex flex-col gap-5 lg:gap-6">
