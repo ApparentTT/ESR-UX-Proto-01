@@ -16,7 +16,7 @@ const GROUPS = LEADER_GROUP_TITLES.map((title) => ({ title, leaders: LEADERS.fil
 /** /about/leadership (LEAD): Group_OurLeadership (1340:75214, mobile 1340:75215). Header active item: About. */
 export default function LeadershipPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Our leadership", href: null }]}>
       {/* Display intro: Bold 48 title, 20px muted sub (820 wide) */}
       <PageIntro variant="display" subSize={20} pb="md" title={LEAD_INTRO.title} body={LEAD_INTRO.body} />
       {/* "Leaders" (1918:187): Chair and Co-founders share a row, then the executive team four across.

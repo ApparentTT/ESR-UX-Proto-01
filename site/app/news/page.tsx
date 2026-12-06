@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "News and insights | ESR — website 
  */
 export default function NewsPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "News and insights", href: null }]}>
       {/* §1 */}
       <PageIntro title={NEWS_INTRO.title} body={NEWS_INTRO.body} />
       {/* §2 search field + filter bar, empty state */}

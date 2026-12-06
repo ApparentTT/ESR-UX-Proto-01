@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Corporate governance | ESR — websi
 /** /about/corporate-governance (CGOV): Group_CorporateGovernance (1273:84101, mobile 1273:84102). Header active item: About. */
 export default function CorporateGovernancePage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Corporate governance", href: null }]}>
       {/* Default intro (no bottom padding; the image block supplies the space) */}
       <PageIntro title={CGOV_INTRO.title} body={CGOV_INTRO.body} />
       {/* "Approach": image only (its text column is hidden in the wireframe) */}

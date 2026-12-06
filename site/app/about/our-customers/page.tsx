@@ -26,7 +26,7 @@ export const metadata: Metadata = { title: "Our customers | ESR — website prot
 /** /about/our-customers: Group_OurCustomers (Figma 1289:110877; mobile 1289:110885). Header active item: About. */
 export default function OurCustomersPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Our customers", href: null }]}>
       <PageIntro title={CUSTOMERS_INTRO.title} body={CUSTOMERS_INTRO.body} pb="md" />
       {/* Industries we serve: pick an industry to see its detail panel */}
       <IndustryExplorer {...CUSTOMERS_INDUSTRIES} />

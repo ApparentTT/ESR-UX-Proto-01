@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Sustainability | ESR — website pro
 /** /sustainability (SUS): Group_SustainabilityOverview. Header active item: Sustainability. */
 export default function SustainabilityPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Sustainability", href: null }]}>
       {/* §1 */}
       <PageIntro title={SUS_INTRO.title} body={SUS_INTRO.body} />
       {/* §2 overview image (the hidden text block is not built) */}

@@ -17,7 +17,10 @@ This app lives in `site/`. The repository root holds the original property searc
 | | Developments | `/portfolio/developments` |
 | | Data centres | `/portfolio/data-centres` |
 | | Data centre leadership | `/portfolio/data-centres/leadership` |
-| Investor | Invest with ESR | `/investors` |
+| | Adjacent infrastructure | `/portfolio/adjacent-infrastructure` |
+| | Estate page (Westlink Industry Park) | `/portfolio/estates/westlink` |
+| | Planning documentation | `/portfolio/estates/westlink/documentation` |
+| Investment management | Invest with ESR | `/investors` |
 | Sustainability | Sustainability overview | `/sustainability` |
 | | Governance and management | `/sustainability/governance` |
 | | Sustainability case studies | `/sustainability/case-studies` |
@@ -32,8 +35,9 @@ This app lives in `site/`. The repository root holds the original property searc
 | | Our customers | `/about/our-customers` |
 | | Stay up to date on vacancies (job alerts sign-up) | `/about/careers/job-alerts` |
 | Contact | Contact us | `/contact` |
+| | Preference centre | `/preferences` (`?market=japan` for the Japan view) |
 | Search | Site search results | `/search?q=` |
-| Funds | Fund detail (placeholder, same content for every fund) | `/investors/funds/<fund>` |
+| Funds | Fund detail (placeholder, same content for every fund) | `/investors/funds/core-funds`, `development-funds`, `value-add-funds` |
 
 ### Japan local market site
 
@@ -42,7 +46,13 @@ Every market's English link in **Find your market** (and the homepage market car
 | Page | URL |
 | --- | --- |
 | Local homepage | `/jp` |
+| Local homepage for markets with fewer than 10 properties (template, drawn as Greater China) | `/jp/small-market` |
 | Portfolio overview | `/jp/portfolio` |
+| Portfolio overview, Australia template (Australia / New Zealand toggle) | `/jp/portfolio/australia` |
+| Invest with ESR in Japan | `/jp/investors` |
+| Fund detail | `/jp/investors/funds/<fund>` |
+| Sustainability (group programs plus progress in Japan) | `/jp/sustainability` |
+| Contact us | `/jp/contact` |
 | Properties | `/jp/properties` |
 | Developments | `/jp/developments` |
 | Proven capability | `/jp/proven-capability` |
@@ -53,17 +63,23 @@ Every market's English link in **Find your market** (and the homepage market car
 | Our leadership | `/jp/leadership` |
 | Our people | `/jp/our-people` |
 | Our customers | `/jp/our-customers` |
-| Property tours | `/jp/property-tours` |
+| Property tours | `/jp/property-tours` (`?state=no-tours` no upcoming tours, `?registered=tour-1` back from registering) |
+| Tour detail and registration | `/jp/property-tours/tour-1` (also `tour-2`, `tour-3`) |
 
 Use the **Prototype** badge (bottom right) to jump to any page, or to any state of the property search.
 
 ## How it behaves
 
-- Links to pages that are not wireframed yet (Adjacent infrastructure, case study details, social links, article videos, PDFs and downloads) are inert. Clicking one shows a short "This page is not part of the prototype" notice.
+- Links to pages that are not wireframed yet (case study details, social links, article videos, PDFs and downloads) are inert. Clicking one shows a short "This page is not part of the prototype" notice.
 - Filters on news and case studies work over the sample records. Forms validate required fields and show a confirmation without sending anything.
 - The header menus open on click (Enter or Space) and close on Escape, the overlay, or another menu. While one is open, resting the pointer on another section switches to it.
 - The Japan property detail page has Share (copy link, email, LinkedIn, X, LINE, and WeChat with a QR code placeholder panel; news articles share the same menu) and Save as PDF (opens the print dialog; the print styles at the end of `app/globals.css` give a clean single-column printout), Enquire now with the Estate brochure, Building brochure and Building floor plan downloads stepped out beside it (placeholders), a photo gallery ("Show all photos" opens the grid with category filters; any photo opens the lightbox, with arrow keys, swipe and thumbnails), working unit filters, and an enquiry form that unit links pre-fill. Once Enquire now scrolls away, a sticky bar with the same actions stays to the bottom of the page (top of the window from 768px; a bottom bar on mobile, where Downloads opens a small sheet with the three files).
-- "Industries we serve" on Our customers is interactive: hover or tap a segment or a sector to open its details.
+- Our customers has an industry explorer and a development capability accordion.
+- Forms follow the Forms spec journeys (fields, required marks, opt-in copy, on-submit state). "Preference centre" in opt-in copy opens `/preferences`; a sign-up, or an enquiry with its opt-in ticked, shows up ticked there. Preferences are kept in this browser only.
+- Data centres: the capacity map is interactive. Pick a market in the list or a pin to zoom in; "Enquire about capacity" jumps to the enquiry form; "All markets" or Escape zooms out. On mobile the markets are an accordion.
+- Property tours: Sign-up opens the tour page; registering shows the confirmation (with a working "Add to calendar" .ics) and the tour then reads "Registered" on the list.
+- Japan Properties card states: `?cards=enquire` (Enquire on every card), `?cards=row` (a market with few properties).
+- Breadcrumbs follow the wireframes on every page that draws them.
 - The header search covers the whole site (group and Japan pages, news, case studies, leaders, documents, funds): typing shows the top matches, and Enter opens the full results page at `/search`. `/news/search` stays as the news-only search.
 
 ## Large screens

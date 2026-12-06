@@ -39,6 +39,9 @@ export const PAGES: { group: string; label: string; href: string }[] = [
   { group: "Local market (Japan)", label: "Properties: few properties (one row)", href: "/jp/properties?cards=row" },
   { group: "Local market (Japan)", label: "Developments", href: "/jp/developments" },
   { group: "Local market (Japan)", label: "Property tours", href: "/jp/property-tours" },
+  { group: "Local market (Japan)", label: "Property tours: tour detail and registration", href: "/jp/property-tours/tour-1" },
+  { group: "Local market (Japan)", label: "Property tours: registered", href: "/jp/property-tours?registered=tour-1" },
+  { group: "Local market (Japan)", label: "Property tours: no upcoming tours", href: "/jp/property-tours?state=no-tours" },
   { group: "Local market (Japan)", label: "News and insights", href: "/jp/news" },
   { group: "Local market (Japan)", label: "Article detail (press release)", href: "/jp/news/esr-appoints-reini-otter-as-ceo-of-australia-and-new-zealand-business" },
   { group: "Local market (Japan)", label: "Article detail (media)", href: "/jp/news/jp-news-02" },
@@ -49,6 +52,7 @@ export const PAGES: { group: string; label: string; href: string }[] = [
   { group: "Local market (Japan)", label: "Our customers", href: "/jp/our-customers" },
   { group: "Local market (Japan)", label: "Proven capability", href: "/jp/proven-capability" },
   { group: "Local market (Japan)", label: "Invest with ESR in Japan", href: "/jp/investors" },
+  { group: "Local market (Japan)", label: "Sustainability", href: "/jp/sustainability" },
   { group: "Local market (Japan)", label: "Fund detail", href: "/jp/investors/funds/core-funds" },
   { group: "Local market (Japan)", label: "Contact us", href: "/jp/contact" },
 ];

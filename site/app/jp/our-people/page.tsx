@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Our people | ESR Japan — website p
  */
 export default function JapanOurPeoplePage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "About", href: "/jp/about" }, { label: "Our people", href: null }]}>
       <PageIntro title={PEOPLE_INTRO.title} body={PEOPLE_INTRO.body} />
       <SplitBlock imageSide="left" leftLayout="equal" title={JP_PEOPLE_PURPOSE.title} body={JP_PEOPLE_PURPOSE.body} />
       <ValueCards {...PEOPLE_VALUES} />

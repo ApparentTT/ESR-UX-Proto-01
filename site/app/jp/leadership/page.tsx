@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Our leadership | ESR Japan — websi
 /** /jp/leadership: Local_OurLeadership (Primary wireframes 1340:75216, mobile 1340:75217). Local nav: About. */
 export default function JapanLeadershipPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "About", href: "/jp/about" }, { label: "Our leadership", href: null }]}>
       <PageIntro variant="display" subSize={20} pb="md" title={JP_LEAD_INTRO.title} body={JP_LEAD_INTRO.body} />
       {/* "Japan leadership" (1918:397): 4 leader cards with a short bio; "Read full bio" opens the bio drawer */}
       <LeaderCards groups={[{ title: JP_LEADERS[0]?.group, leaders: JP_LEADERS }]} showSummary className="pt-8 lg:pt-16" />

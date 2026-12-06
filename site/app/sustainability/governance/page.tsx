@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Governance and management | ESR — 
  */
 export default function SustainabilityGovernancePage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "Sustainability", href: "/sustainability" }, { label: "Governance and management", href: null }]}>
       <PageIntro title={SGOV_INTRO.title} body={SGOV_INTRO.body} />
       {/* "Our governance approach" image (its text block is hidden in Figma) */}
       <FullWidthImage />

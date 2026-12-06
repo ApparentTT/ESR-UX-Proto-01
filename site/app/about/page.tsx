@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "About us | ESR — website prototype
 /** /about (ABOUT): R2_Group_About (1347:76904, mobile 1347:76905). Header active item: About. */
 export default function AboutPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "About", href: null }]}>
       <PageIntro title={ABOUT_INTRO.title} body={ABOUT_INTRO.body} />
       {/* Full-width image (the hidden "Key funds" column is not built) */}
       <FullWidthImage size="tall" />

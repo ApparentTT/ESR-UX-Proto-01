@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Proven capability | ESR — website 
 /** /about/proven-capability (CAP): Group_ProvenCapability (1289:114655, mobile 1289:114663). Header active item: About. */
 export default function ProvenCapabilityPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Proven capability", href: null }]}>
       <PageIntro title={CAP_INTRO.title} body={CAP_INTRO.body} pb="sm" />
       {/* "Case studies": Category / Market + chips + Sort, results line, 9 inert case-study cards.
           Loads in the designed state (Customer + Japan chips). */}

@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Proven capability | ESR Japan — we
 /** /jp/proven-capability: Local_ProvenCapability (Primary wireframes 1289:114664, mobile 1289:114665). Local nav: About. */
 export default function JapanProvenCapabilityPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "About", href: "/jp/about" }, { label: "Proven capability", href: null }]}>
       <PageIntro title={JP_CAP_INTRO.title} body={JP_CAP_INTRO.body} pb="sm" />
       {/* "Local case studies": Theme / Asset type + chip + Sort, results line, 6 inert cards (works like the group listing) */}
       <CaseStudyListing variant="capCaseStudies" {...JP_CAP_LISTING} id="local-case-studies" />

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "News and insights | ESR Japan — we
  */
 export default function JapanNewsPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "News and insights", href: null }]}>
       <PageIntro title={JP_NEWS_INTRO.title} body={JP_NEWS_INTRO.body} />
       <LocalNewsBrowser featured={JP_NEWS_FEATURED} articles={JP_NEWS_ARTICLES} />
       {/* "News from across the ESR group" → group News and insights */}

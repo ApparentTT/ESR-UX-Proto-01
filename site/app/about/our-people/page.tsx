@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Our people | ESR — website prototy
 /** /about/our-people (PEOPLE): OurPeople Group (1273:80363, mobile 1273:80364). Header active item: About. */
 export default function OurPeoplePage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: "Our people", href: null }]}>
       <PageIntro title={PEOPLE_INTRO.title} body={PEOPLE_INTRO.body} />
       {/* "Our purpose": image left, statement right */}
       <SplitBlock imageSide="left" leftLayout="equal" title={PEOPLE_PURPOSE.title} body={PEOPLE_PURPOSE.body} />

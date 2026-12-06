@@ -13,6 +13,9 @@ import type { JP_TOUR_PAGE, Tour, TourSession } from "@/data/site/local/property
 
 type Copy = typeof JP_TOUR_PAGE;
 
+/** Section headings on the left column (Bold 28) */
+const H2 = "text-[24px] lg:text-[28px] leading-[1.25] font-bold text-ink";
+
 /** The drawn success green (confirmation border, check, intro "Registered" pill): there is no success token */
 const OK = "#15803D";
 
@@ -87,7 +90,7 @@ export function TourDetail({ tour, copy, propertyHref }: { tour: Tour; copy: Cop
         <Container className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-x-14 lg:gap-y-11">
           <ImagePlaceholder className="aspect-[810/440] w-full rounded-card border border-muted/60 lg:col-start-1" iconSize={40} />
           <div className="flex flex-col gap-3 lg:col-start-1">
-            <h2 className={T.h28b}>{copy.aboutTitle}</h2>
+            <h2 className={H2}>{copy.aboutTitle}</h2>
             <p className="text-[16px] leading-[1.48] text-muted">{copy.about}</p>
           </div>
           <aside className="lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:self-start">
@@ -98,7 +101,7 @@ export function TourDetail({ tour, copy, propertyHref }: { tour: Tour; copy: Cop
             )}
           </aside>
           <div className="flex flex-col gap-2 lg:col-start-1">
-            <h2 className={T.h28b}>{copy.agendaTitle}</h2>
+            <h2 className={H2}>{copy.agendaTitle}</h2>
             <dl>
               {copy.agenda.map((a) => (
                 <div key={a.time} className="flex gap-6 border-b border-line py-3.5 text-[15px] leading-[1.48] text-ink lg:gap-12 lg:text-[16px]">
@@ -109,7 +112,7 @@ export function TourDetail({ tour, copy, propertyHref }: { tour: Tour; copy: Cop
             </dl>
           </div>
           <div className="flex flex-col gap-3 lg:col-start-1">
-            <h2 className={T.h28b}>{copy.seeTitle}</h2>
+            <h2 className={H2}>{copy.seeTitle}</h2>
             <ul className="grid gap-3 md:grid-cols-2 md:gap-4 lg:max-w-[760px]">
               {copy.see.map((s) => (
                 <li key={s.label} className="flex items-center gap-3 rounded-control bg-surface px-5 py-4 text-[15px] leading-[1.48] text-ink">
@@ -120,7 +123,7 @@ export function TourDetail({ tour, copy, propertyHref }: { tour: Tour; copy: Cop
             </ul>
           </div>
           <div className="flex flex-col gap-3 lg:col-start-1">
-            <h2 className={T.h28b}>{copy.gettingThereTitle}</h2>
+            <h2 className={H2}>{copy.gettingThereTitle}</h2>
             {/* Location map (a static placeholder: no map service in the prototype) */}
             <div
               role="img"
@@ -187,10 +190,12 @@ function RegisterForm({ tour, copy, onDone }: { tour: Tour; copy: Copy; onDone: 
       noValidate
       aria-labelledby={titleId}
       onSubmit={(e) => {
+        const form = e.currentTarget;
         onSubmit(e);
-        // A sessions error has no single control to focus (useValidatedForm skips it): focus the first box
-        const first = rules.find((r) => r.name === "sessions" || !e.currentTarget.elements.namedItem(r.name));
-        void first;
+        // useValidatedForm cannot focus the session group (several boxes share the name): when it is the first
+        // error, focus its first box
+        const data = new FormData(form);
+        if (data.get("attendees") && !data.get("sessions")) form.querySelector<HTMLInputElement>("input[data-first]")?.focus();
       }}
       onChange={onChange}
       className="flex flex-col gap-5 rounded-card border border-line bg-white p-6 md:p-7"
@@ -263,7 +268,6 @@ function RegisterForm({ tour, copy, onDone }: { tour: Tour; copy: Copy; onDone: 
         <legend className={`${SECTION_LABEL} mb-3`}>{f.gettingThere}</legend>
         <div className="flex flex-col gap-1">
           <InputField family="contact" label={f.transport.label} name="transport" required placeholder={f.transport.placeholder} error={errors.transport} />
-          <p className="order-first hidden" />
           <p className="text-[12px] leading-[1.48] text-muted-surface">{f.transport.hint}</p>
         </div>
         <TextAreaField family="contact" label={f.comments.label} name="comments" placeholder={f.comments.placeholder} />
@@ -322,7 +326,9 @@ function Confirmation({ tour, copy, reg, propertyHref }: { tour: Tour; copy: Cop
   ];
   return (
     <div className="anim-pop flex flex-col gap-4 rounded-card border-2 bg-white p-6 md:p-7" style={{ borderColor: OK }}>
-      <Icon name="check_circle" size={44} style={{ color: OK }} />
+      <span style={{ color: OK }} className="inline-flex">
+        <Icon name="check_circle" size={44} />
+      </span>
       <h2 ref={ref} tabIndex={-1} className="text-[24px] font-bold leading-[1.3] text-ink outline-none">
         {c.title}
       </h2>

@@ -31,7 +31,7 @@ export const metadata: Metadata = { title: "Our customers | ESR Japan — websit
  */
 export default function JapanOurCustomersPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "About", href: "/jp/about" }, { label: "Our customers", href: null }]}>
       <PageIntro title={JP_CUSTOMERS_INTRO.title} body={JP_CUSTOMERS_INTRO.body} pb="lg" />
       <IndustryExplorer {...JP_CUSTOMERS_INDUSTRIES} />
       <CustomerStats {...JP_CUSTOMERS_STATS} />

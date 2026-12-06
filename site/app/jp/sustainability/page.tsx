@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: "Sustainability | ESR Japan — websi
  */
 export default function JapanSustainabilityPage() {
   return (
-    <LocalPageShell>
+    <LocalPageShell breadcrumb={[{ label: "Home", href: "/jp" }, { label: "Sustainability", href: null }]}>
       <PageIntro title={JP_SUS_INTRO.title} body={JP_SUS_INTRO.body} />
       <FullWidthImage />
       <SectionHeading title={SUS_PILLARS_HEADING} />
