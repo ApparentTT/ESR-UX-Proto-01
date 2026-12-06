@@ -285,7 +285,7 @@ export function LinkRow({ item, className, suffix }: { item: NavItem; className:
   return (
     <SmartLink
       href={item.href}
-      {...(item.offsite && item.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(item.offsite && item.href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       aria-current={current ? "page" : undefined}
       className={`focus-inset group flex items-center pl-4 pr-[30px] hover:bg-surface ${className}`}
     >
@@ -379,7 +379,7 @@ function CardLink({ item, className, white }: { item: PortfolioCard & { external
   return (
     <SmartLink
       href={item.href}
-      {...(item.offsite && item.href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(item.offsite && item.href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       aria-current={current ? "page" : undefined}
       className={`focus-inset group flex items-center gap-4 rounded-[8px] ${white ? "bg-white px-4 py-3 hover:shadow-[0_0_0_1px_var(--color-line)]" : "bg-surface py-4 pl-4 pr-6 hover:bg-line/50"} ${className ?? ""}`}
     >

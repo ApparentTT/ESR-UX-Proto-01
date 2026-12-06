@@ -233,7 +233,7 @@ export const NAV_COPY = {
   contact: "Contact us",
   explore: "Explore",
   /** Screen-reader suffix on a link to a separate website (Adjacent infrastructure) */
-  offsite: "(opens external site)",
+  offsite: "(Adjacent infrastructure site)",
   searchPlaceholder: "Search ESR.com by market, region, property",
   searchPlaceholderMobile: "Search by market, region, property",
 };
@@ -329,8 +329,8 @@ const P = {
   properties: { icon: "apartment", title: "Properties", text: "Standing assets across APAC", meta: "XXX standing assets", href: "/portfolio/properties" },
   developments: { icon: "handyman", title: "Developments", text: "Pipeline, technology and sustainability.", meta: "XX projects in delivery", href: "/portfolio/developments" },
   dataCentres: { icon: "database", title: "Data centres", text: "Digital infrastructure capability", meta: "XXX MW  ·  X markets", href: "/portfolio/data-centres" },
-  // Adjacent infrastructure has its own website (not part of the prototype, so inert): "Visit site" with open_in_new
-  infrastructure: { icon: "cell_tower", title: "Adjacent infrastructure", text: "Our adjacent infrastructure business, on its own website", href: null, cta: "Visit site", offsite: true },
+  // Adjacent infrastructure, drawn as its own website: "Visit site" with open_in_new, to the Adjacent infrastructure page
+  infrastructure: { icon: "cell_tower", title: "Adjacent infrastructure", text: "Our adjacent infrastructure business, on its own website", href: "/portfolio/adjacent-infrastructure", cta: "Visit site", offsite: true },
 } satisfies Record<string, PortfolioCard>;
 
 /** The eyebrow over Properties and Developments (desktop and mobile). */

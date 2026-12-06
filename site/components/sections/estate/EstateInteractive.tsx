@@ -137,7 +137,7 @@ export function EstateGallery({ copy }: { copy: { eyebrow: string; title: string
           aria-label={copy.title}
           className="no-scrollbar -mr-6 flex gap-4 overflow-x-hidden md:-mr-10 lg:-mr-[67px] lg:gap-6"
         >
-          {copy.slides.map((s, i) => (
+          {copy.slides.map((s) => (
             <li key={s} className="w-[85%] shrink-0 md:w-[70%] lg:w-[860px]">
               <figure>
                 <ImagePlaceholder label={s} className="aspect-[860/520] w-full rounded-control border border-muted" />

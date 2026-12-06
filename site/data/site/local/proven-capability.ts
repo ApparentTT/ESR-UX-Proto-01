@@ -6,12 +6,12 @@
  */
 import type { CapListingProps } from "@/components/sections/listings/CaseStudyListing";
 import type { SplitBlockCta } from "@/components/sections/blocks/SplitBlock";
-import { CAP_LISTING } from "@/data/site/caseStudies";
+import { CAP_ASSET_TYPE_FILTER, CAP_LISTING, capThemeFilter } from "@/data/site/caseStudies";
 import { JP_INVEST } from "./shared";
 
 export const JP_CAP_INTRO = {
   title: "Proven capability",
-  body: "Case studies from every market we operate in, showing how we manage assets, work with customers, deliver developments and build for the long term.",
+  body: "Case studies from every market we operate in, showing how we manage assets, work with customers, deliver Development and build for the long term.",
 };
 
 const TITLE = "Case study title placeholder";
@@ -28,7 +28,7 @@ export const JP_CAP_LISTING: Omit<CapListingProps, "variant"> = {
     { title: TITLE, meta: "Development  ·  NSW", href: null },
   ],
   // Theme and Asset type only (no Market filter on the local listing)
-  filters: CAP_LISTING.filters.filter((f) => f.key !== "market"),
+  filters: [capThemeFilter("Theme"), CAP_ASSET_TYPE_FILTER],
   initial: { theme: ["active-management"], sort: "newest" },
 };
 

@@ -14,8 +14,7 @@ const PORTFOLIO: Group = {
     { label: "Properties", href: "/portfolio/properties" },
     { label: "Developments", href: "/portfolio/developments" },
     { label: "Data centres", href: "/portfolio/data-centres" },
-    // Its own website, not part of the prototype
-    { label: "Adjacent infrastructure" },
+    { label: "Adjacent infrastructure", href: "/portfolio/adjacent-infrastructure" },
   ],
 };
 // Global footer on R2_Group_homepage 1347:50822

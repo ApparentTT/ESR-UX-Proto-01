@@ -126,8 +126,8 @@ export function localActiveSection(pathname: string): string | null {
 const PORTFOLIO_PAGE = "/jp/portfolio";
 /** Data centres and Adjacent infrastructure are group businesses: the local menu links to the group pages */
 const DATA_CENTRES_GROUP = "/portfolio/data-centres";
-/** Adjacent infrastructure's own website is not part of the prototype, so this is inert, as in the group menu. */
-const INFRASTRUCTURE_SITE = null;
+/** Adjacent infrastructure (drawn as its own website): the group Adjacent infrastructure page, as in the group menu */
+const INFRASTRUCTURE_SITE = "/portfolio/adjacent-infrastructure";
 /** The ESR Japan property search */
 const PROPERTY_SEARCH_HREF = "/properties";
 const regionSearch = (region: string) => `/properties/search?q=${encodeURIComponent(region)}`;

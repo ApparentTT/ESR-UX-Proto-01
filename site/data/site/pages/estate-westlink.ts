@@ -154,3 +154,34 @@ export const ESTATE = {
   /** Mobile sticky bar (2011:22045) */
   sticky: { space: "View space", enquire: "Enquire" },
 };
+
+/* ------------------------------------------------------------ documentation */
+
+const docs = (n: number) => Array.from({ length: n }, () => ({ name: "Document title", href: null }));
+const categories = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ label: "Category title", documents: docs(i === 0 ? 11 : 4) }));
+
+/**
+ * /portfolio/estates/westlink/documentation: "Group_Documentation page" (Figma 2276:816; earlier variant 2187:26947;
+ * mobile 2187:27156), verbatim: the planning documents a development site must publish, by section and category.
+ * Two document sections as drawn (12 and 4 categories, the first of each open with 11 documents; the closed
+ * categories are given 4 placeholder documents each). The files are not part of the prototype (inert).
+ */
+export const ESTATE_DOCS = {
+  breadcrumb: [
+    { label: "Home", href: "/" },
+    { label: "Our portfolio", href: "/portfolio" },
+    { label: "Properties", href: "/portfolio/properties" },
+    { label: "Westlink Industry Park", href: ESTATE_PATH },
+    { label: "Documentation page heading", href: null },
+  ],
+  title: "Documentation page heading",
+  body: "[Description of what to expect on this page] Lorem ipsum dolor sit amet consectetur. Id bibendum proin auctor eget. Rutrum nibh augue a quis a diam nisl egestas. ",
+  sections: [12, 4].map((n, i) => ({
+    id: `documents-${i + 1}`,
+    title: "Documents section heading",
+    sub: "Below are all the documents required by the State Government to approve this development site.",
+    groups: categories(n),
+    disclaimer: "Disclaimer text if needed",
+  })),
+};

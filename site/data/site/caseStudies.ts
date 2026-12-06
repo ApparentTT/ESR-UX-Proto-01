@@ -77,35 +77,51 @@ export const SCS_LISTING: Omit<ScsListingProps, "variant"> = {
   ariaLabel: "Sustainability case studies",
 };
 
-/** CAP §2c and §3, reading order. Titles are the wireframe placeholder. */
-export const CAP_CASE_STUDIES: CapListingProps["cards"] = [
-  { title: "Case study title placeholder", meta: "Active management  ·  Japan", href: null },
-  { title: "Case study title placeholder", meta: "Customer  ·  Australia", href: null },
-  { title: "Case study title placeholder", meta: "Development  ·  South Korea", href: null },
+/** CAP listing cards (CaseStudiesA 927:24099 + CaseStudiesB 927:24139), reading order. Titles are the wireframe placeholder. */
+const CAP_CARD_SET: CapListingProps["cards"] = [
   { title: "Case study title placeholder", meta: "ESG  ·  Singapore", href: null },
   { title: "Case study title placeholder", meta: "Active management  ·  Greater China", href: null },
   { title: "Case study title placeholder", meta: "Development  ·  India", href: null },
 ];
+export const CAP_CASE_STUDIES: CapListingProps["cards"] = [
+  { title: "Case study title placeholder", meta: "Active management  ·  Japan", href: null },
+  { title: "Case study title placeholder", meta: "Customer  ·  Australia", href: null },
+  { title: "Case study title placeholder", meta: "Development  ·  South Korea", href: null },
+  ...CAP_CARD_SET,
+  ...CAP_CARD_SET,
+];
+
+const THEME_OPTIONS = [
+  { id: "active-management", label: "Active management" },
+  { id: "customer", label: "Customer" },
+  { id: "development", label: "Development" },
+  { id: "esg", label: "ESG" },
+];
+
+/** Theme filter: "Category" on the group listing, "Theme" on the Japan one */
+export const capThemeFilter = (label: string): CapListingProps["filters"][number] => ({ key: "theme", label, options: THEME_OPTIONS });
+
+export const CAP_ASSET_TYPE_FILTER: CapListingProps["filters"][number] = {
+  key: "assetType",
+  label: "Asset type",
+  options: [
+    { id: "logistics", label: "Logistics" },
+    { id: "industrial", label: "Industrial" },
+    { id: "data-centres", label: "Data centres" },
+    { id: "infrastructure", label: "Adjacent infrastructure" },
+  ],
+};
 
 /**
- * CAP §2 listing. Theme and Market options come from the card metas; Asset type options, "Oldest first"
- * and the empty-state line are invented (flagged in the spec). Loads in the designed state: chips
- * "Active management" and "Japan", sort "Newest first", "Showing 6 of 24 case studies".
+ * CAP listing (CaseStudiesA 927:24099): Category and Market filters (options from the card metas), Sort. "Oldest first"
+ * and the empty-state line are invented. Loads in the designed state: chips "Customer" and "Japan", sort
+ * "Newest first", "Showing 9 of 24 case studies".
  */
 export const CAP_LISTING: Omit<CapListingProps, "variant"> = {
   title: "Case studies",
   cards: CAP_CASE_STUDIES,
   filters: [
-    {
-      key: "theme",
-      label: "Theme",
-      options: [
-        { id: "active-management", label: "Active management" },
-        { id: "customer", label: "Customer" },
-        { id: "development", label: "Development" },
-        { id: "esg", label: "ESG" },
-      ],
-    },
+    capThemeFilter("Category"),
     {
       key: "market",
       label: "Market",
@@ -118,16 +134,6 @@ export const CAP_LISTING: Omit<CapListingProps, "variant"> = {
         { id: "india", label: "India" },
       ],
     },
-    {
-      key: "assetType",
-      label: "Asset type",
-      options: [
-        { id: "logistics", label: "Logistics" },
-        { id: "industrial", label: "Industrial" },
-        { id: "data-centres", label: "Data centres" },
-        { id: "infrastructure", label: "Adjacent infrastructure" },
-      ],
-    },
   ],
   sort: {
     label: "Sort",
@@ -136,7 +142,7 @@ export const CAP_LISTING: Omit<CapListingProps, "variant"> = {
       { id: "oldest", label: "Oldest first" },
     ],
   },
-  initial: { theme: ["active-management"], market: ["japan"], sort: "newest" },
+  initial: { theme: ["customer"], market: ["japan"], sort: "newest" },
   countText: "Showing {n} of 24 case studies",
   clearAllLabel: "Clear all",
   emptyText: "No case studies match these filters.",
