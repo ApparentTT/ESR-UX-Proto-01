@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Section } from "@/components/ui/Section";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { Icon } from "@/components/ui/Icon";
-import { PAD, T } from "@/components/ui/type";
+import { PAD } from "@/components/ui/type";
 import type { DocumentGroup } from "@/components/sections/listings/DocumentList";
 
 /**
@@ -35,7 +35,7 @@ export function DocumentCategories({
   return (
     <Section id={id} aria-labelledby={`${id}-title`} className={PAD.data} containerClassName="flex flex-col gap-6 lg:gap-8">
       <div className="flex flex-col gap-2.5">
-        <h2 id={`${id}-title`} className={T.h40m}>
+        <h2 id={`${id}-title`} className="text-[24px] font-medium leading-[1.2] text-ink lg:text-[28px]">
           {title}
         </h2>
         {sub && <p className="text-[16px] leading-[1.45] text-muted lg:text-[18px]">{sub}</p>}

@@ -34,7 +34,7 @@ export type FormBlockVariant =
   | "careers"
   /** Adjacent infrastructure enquiry form (wireframe 2184:23907) */
   | "adjacentEnquiry"
-  /** Documentation page form (2187:29956: drawn with the Adjacent infrastructure copy) */
+  /** Documentation page form (2187:29956): J05 property enquiry about the estate */
   | "documentationEnquiry";
 
 /**
@@ -341,5 +341,20 @@ export const FORM_PRESETS: Record<FormBlockVariant, FormBlockConfig> = {
     bg: "white",
   },
   adjacentEnquiry: ADJACENT_ENQUIRY,
-  documentationEnquiry: ADJACENT_ENQUIRY,
+  /** J05 fields on the planning documentation page (2276:816) */
+  documentationEnquiry: {
+    title: "Enquire about Westlink Industry Park",
+    body: "Questions about these documents or the estate? Our Westlink leasing team will get back to you.",
+    fields: ["name", "company", "email", "phone", "message", "optIn"],
+    required: NAME_EMAIL,
+    checkboxLabel: OPT_IN_COPY,
+    submitLabel: "Enquire now",
+    success: PROPERTY_ENQUIRY_SUCCESS,
+    prefs: [
+      { scope: "local", topic: "industrial" },
+      { scope: "local", topic: "news" },
+    ],
+    align: "start",
+    bg: "grey",
+  },
 };

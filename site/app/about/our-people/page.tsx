@@ -36,14 +36,14 @@ export default function OurPeoplePage() {
         </h2>
         <MediaCardList variant="products3" cards={PEOPLE_BENEFIT_CARDS} className="mt-6 lg:mt-8" />
       </Section>
-      {/* "Talent development": 3 pillars + "See all open roles" (inert, external) */}
+      {/* "Talent development": 3 pillars + "See all open roles" (Open roles page) */}
       <TalentDevelopment {...PEOPLE_TALENT} />
       {/* Employee quote carousel */}
       <QuoteCarousel {...PEOPLE_EMPLOYEE_QUOTES} />
       {/* "Mobility and growth at ESR" + market tiles (inert, external) */}
       <MobilityMarkets {...PEOPLE_MOBILITY} />
       {/* "Careers enquiry" form */}
-      <FormBlock variant="careers" />
+      <FormBlock variant="careers" id="careers-enquiry" />
     </PageShell>
   );
 }

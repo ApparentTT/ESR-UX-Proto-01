@@ -57,9 +57,9 @@ export function OpenRoles({
           </li>
         ))}
       </ul>
-      <Button variant="dark" href={cta.href} icon="open_in_new" iconSize={18} className="self-start pr-6">
+      <Button variant="dark" href={cta.href} icon={cta.href?.startsWith("/") ? "arrow_forward" : "open_in_new"} iconSize={18} className="self-start pr-6">
         {cta.label}
-        <span className="sr-only">(external site)</span>
+        {!cta.href?.startsWith("/") && <span className="sr-only">(external site)</span>}
       </Button>
     </Section>
   );

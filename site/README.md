@@ -32,6 +32,7 @@ This app lives in `site/`. The repository root holds the original property searc
 | | Proven capability | `/about/proven-capability` |
 | | Corporate governance | `/about/corporate-governance` |
 | | Our people | `/about/our-people` |
+| | Open roles (market from location; change country or search all countries) | `/about/our-people/open-roles` |
 | | Our customers | `/about/our-customers` |
 | | Stay up to date on vacancies (job alerts sign-up) | `/about/careers/job-alerts` |
 | Contact | Contact us | `/contact` |
@@ -62,6 +63,7 @@ Every market's English link in **Find your market** (and the homepage market car
 | Property detail (same content for every property) | `/jp/properties/<property>` |
 | Our leadership | `/jp/leadership` |
 | Our people | `/jp/our-people` |
+| Open roles | `/jp/our-people/open-roles` |
 | Our customers | `/jp/our-customers` |
 | Property tours | `/jp/property-tours` (`?state=no-tours` no upcoming tours, `?registered=tour-1` back from registering) |
 | Tour detail and registration | `/jp/property-tours/tour-1` (also `tour-2`, `tour-3`) |

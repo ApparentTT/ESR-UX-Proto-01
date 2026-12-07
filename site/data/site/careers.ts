@@ -1,6 +1,6 @@
 /**
  * PEOPLE §4 "Talent development" and §6 "Mobility and growth at ESR" (inventory B45), verbatim.
- * "See all open roles" (external jobs board) and the market tiles (external market sites) are inert.
+ * "See all open roles" goes to the Open roles page; the market tiles (external market sites) are inert.
  */
 import type { TalentDevelopmentProps } from "@/components/sections/infocards/TalentDevelopment";
 import type { MobilityMarketsProps } from "@/components/sections/infocards/MobilityMarkets";
@@ -17,7 +17,7 @@ export const PEOPLE_TALENT: TalentDevelopmentProps = {
     { title: "Learning and study support", description: PILLAR_DESCRIPTION },
     { title: "Secondments across markets", description: PILLAR_DESCRIPTION },
   ],
-  cta: { label: "See all open roles", href: null },
+  cta: { label: "See all open roles", href: "/about/our-people/open-roles" },
 };
 
 export const PEOPLE_MOBILITY: MobilityMarketsProps = {
@@ -71,5 +71,5 @@ export const PEOPLE_OPEN_ROLES: { title: string; sub: string; viewLabel: string;
   sub: "XX roles open in [Market]. Apply through our jobs board.",
   viewLabel: "View role",
   roles: Array.from({ length: 3 }, () => ({ title: "[Role title]", location: "[Location]", contract: "[Contract type]", href: null })),
-  cta: { label: "See all open roles", href: null },
+  cta: { label: "See all open roles", href: "/jp/our-people/open-roles" },
 };
