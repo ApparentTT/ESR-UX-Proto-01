@@ -28,10 +28,15 @@ import {
   propertyTags,
   relatedProperties,
 } from "@/data/site/local/property-detail";
+import { contactsVariant } from "@/config/prototype";
 
 type Params = { params: Promise<{ slug: string }> };
+type Props = Params & { searchParams: Promise<{ contacts?: string }> };
 
-/** One static page per Japan property in data/site/local/property-detail.ts; any other slug is a 404. */
+/**
+ * One page per Japan property in data/site/local/property-detail.ts; any other slug is a 404. Reading the
+ * ?contacts= option renders the page on request rather than at build time.
+ */
 export const dynamicParams = false;
 export function generateStaticParams() {
   return JP_PROPERTIES.map(({ slug }) => ({ slug }));
@@ -51,9 +56,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * page is Higashi-Ogishima Distribution Centre 2; the others share its wireframe content with their own name,
  * address and TBC figures. Local Japan shell; local nav active item: Our portfolio. Save as PDF prints (see the
  * "Print" block in app/globals.css); data-print="hide" marks what the printout leaves out.
+ * Prototype options for the contacts beside the enquiry form: ?contacts=nophoto (no headshots), ?contacts=team
+ * (team contact only, with Enquire).
  */
-export default async function JapanPropertyDetailPage({ params }: Params) {
+export default async function JapanPropertyDetailPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { contacts } = await searchParams;
   const p = jpPropertyBySlug(slug);
   if (!p) notFound();
   const shareText = `${p.name}, ${p.address}`;
@@ -125,7 +133,7 @@ export default async function JapanPropertyDetailPage({ params }: Params) {
           prefs={D.enquiry.prefs}
           submitLabel={D.enquiry.submitLabel}
           success={D.enquiry.success}
-          aside={<EnquiryContacts contacts={D.enquiry.contacts} />}
+          aside={<EnquiryContacts contacts={D.enquiry.contacts} team={D.enquiry.team} variant={contactsVariant(contacts)} />}
           padClassName="py-14 lg:py-[72px]"
           gutterClassName={GUTTER}
         />

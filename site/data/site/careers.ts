@@ -1,6 +1,7 @@
 /**
  * PEOPLE §4 "Talent development" and §6 "Mobility and growth at ESR" (inventory B45), verbatim.
- * "See all open roles" goes to the Open roles page; the market tiles (external market sites) are inert.
+ * "See all open roles" is on the Open roles module that follows Talent development (one per page; the Talent
+ * development button was dropped in the client feedback round); the market tiles (external market sites) are inert.
  */
 import type { TalentDevelopmentProps } from "@/components/sections/infocards/TalentDevelopment";
 import type { MobilityMarketsProps } from "@/components/sections/infocards/MobilityMarkets";
@@ -17,7 +18,6 @@ export const PEOPLE_TALENT: TalentDevelopmentProps = {
     { title: "Learning and study support", description: PILLAR_DESCRIPTION },
     { title: "Secondments across markets", description: PILLAR_DESCRIPTION },
   ],
-  cta: { label: "See all open roles", href: "/about/our-people/open-roles" },
 };
 
 export const PEOPLE_MOBILITY: MobilityMarketsProps = {
@@ -65,11 +65,21 @@ export const PEOPLE_BENEFIT_CARDS: MediaCardData[] = [
 
 export const PEOPLE_BENEFITS_TITLE = "Group benefits";
 
+type OpenRolesCopy = { title: string; sub: string; viewLabel: string; roles: OpenRole[]; cta: { label: string; href: string | null } };
+
 /** "Open roles in [Market]" (OpenRoles — local 1924:22033): three featured roles; the jobs board is external, so inert */
-export const PEOPLE_OPEN_ROLES: { title: string; sub: string; viewLabel: string; roles: OpenRole[]; cta: { label: string; href: string | null } } = {
+export const PEOPLE_OPEN_ROLES: OpenRolesCopy = {
   title: "Open roles in [Market]",
   sub: "XX roles open in [Market]. Apply through our jobs board.",
   viewLabel: "View role",
   roles: Array.from({ length: 3 }, () => ({ title: "[Role title]", location: "[Location]", contract: "[Contract type]", href: null })),
   cta: { label: "See all open roles", href: "/jp/our-people/open-roles" },
+};
+
+/** Group Our people: the same module below Talent development (client feedback round), to the group Open roles page */
+export const GROUP_PEOPLE_OPEN_ROLES: OpenRolesCopy = {
+  ...PEOPLE_OPEN_ROLES,
+  title: "Open roles",
+  sub: "XX roles open across the group.",
+  cta: { label: "See all open roles", href: "/about/our-people/open-roles" },
 };

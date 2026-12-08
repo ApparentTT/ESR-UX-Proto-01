@@ -1,6 +1,6 @@
 /**
  * Investor fund content (INV `investors.md` §4c, §5; inventory B28, B29), verbatim.
- * Every flagship card links to the placeholder fund detail page (/investors/funds/[slug], Japan funds
+ * Flagship fund names link to the placeholder fund detail page (/investors/funds/[slug], Japan cards
  * /jp/investors/funds/[slug]; Figma "Fund Detail" 1289:101635); REIT sites are external, so they stay inert.
  * "Strategy  ·  Region" and "Market  ·  Exchange" lines keep the wireframe's two spaces either side of the dot.
  */
@@ -28,35 +28,84 @@ export const FLAGSHIP_FUNDS_HEAD = {
   sub: "How our product suite maps to the funds we manage.",
 };
 
-const viewFund = (slug: string) => ({ label: "View fund", href: fundHref(slug) });
+/**
+ * INV §5 as six product types in the order of the product suite, shown as a carousel (client feedback round). Each
+ * card lists its funds: a named fund links to the placeholder fund detail page of its product type; bracketed
+ * placeholders and REITs (external sites) are inert; `href` left out is plain text. "Enquire" goes to the page's
+ * investor enquiry form.
+ */
+export type ProductTypeFunds = {
+  name: string;
+  funds: { name: string; href?: string | null }[];
+  stats: { value: string; label: string }[];
+};
 
-export const FLAGSHIP_FUNDS: FlagshipFund[] = [
+export const FLAGSHIP_ENQUIRE = "Enquire";
+
+export const FLAGSHIP_PRODUCT_TYPES: ProductTypeFunds[] = [
   {
     name: "Core funds",
-    meta: "Japan Income Fund · Korea Core Fund · Australia Core Fund · Pan-APAC Core+ Fund",
+    funds: [
+      { name: "Japan Income Fund", href: fundHref("core-funds") },
+      { name: "Korea Core Fund", href: fundHref("core-funds") },
+      { name: "Australia Core Fund", href: fundHref("core-funds") },
+      { name: "[Fund name]", href: null },
+    ],
     stats: [
       { value: "US$6.5bn", label: "AUM" },
       { value: "4", label: "Funds" },
     ],
-    cta: viewFund("core-funds"),
   },
   {
-    name: "Development funds",
-    meta: "EADP fund series · RJLF fund series",
-    stats: [
-      { value: "US$XXbn", label: "Fund size" },
-      { value: "2", label: "Fund series" },
+    name: "REITs",
+    funds: [
+      { name: "ESR-REIT", href: null },
+      { name: "ESR C-REIT", href: null },
+      { name: "ESR Kendall Square REIT", href: null },
+      { name: "Fortune REIT", href: null },
     ],
-    cta: viewFund("development-funds"),
+    stats: [
+      { value: "US$XXbn", label: "Market cap" },
+      { value: "4", label: "REITs" },
+    ],
   },
   {
     name: "Value-add funds",
-    meta: "Pan-APAC Value Fund II",
+    funds: [{ name: "Pan-APAC Value Fund II", href: fundHref("value-add-funds") }],
     stats: [
       { value: "US$1.5bn", label: "Target raise" },
       { value: "1", label: "Fund" },
     ],
-    cta: viewFund("value-add-funds"),
+  },
+  {
+    name: "Development funds",
+    funds: [
+      { name: "EADP fund series", href: fundHref("development-funds") },
+      { name: "RJLF fund series", href: fundHref("development-funds") },
+    ],
+    stats: [
+      { value: "US$XXbn", label: "Fund size" },
+      { value: "2", label: "Fund series" },
+    ],
+  },
+  {
+    name: "Co-investments and clubs",
+    funds: [
+      { name: "[Club name]", href: null },
+      { name: "[Co-investment name]", href: null },
+    ],
+    stats: [
+      { value: "US$XXbn", label: "AUM" },
+      { value: "X", label: "Mandates" },
+    ],
+  },
+  {
+    name: "Separately managed accounts (SMAs)",
+    funds: [{ name: "[Mandate details shared on request]" }],
+    stats: [
+      { value: "US$XXbn", label: "AUM" },
+      { value: "X", label: "Mandates" },
+    ],
   },
 ];
 
@@ -124,8 +173,12 @@ export type FundPage = { slug: string; name: string };
 
 const slugOf = (href: string | null) => href?.split("/").pop() ?? "";
 
-/** Group fund pages (/investors/funds/[slug]); the drawn page reads "[Fund name]" whichever card opened it */
-export const FUND_PAGES: FundPage[] = FLAGSHIP_FUNDS.map((f) => ({ slug: slugOf(f.cta.href), name: f.name }));
+/** Group fund pages (/investors/funds/[slug]), one per product type the flagship cards link to; the drawn page reads "[Fund name]" whichever link opened it */
+export const FUND_PAGES: FundPage[] = [
+  { slug: "core-funds", name: "Core funds" },
+  { slug: "development-funds", name: "Development funds" },
+  { slug: "value-add-funds", name: "Value-add funds" },
+];
 
 /** Japan fund pages (/jp/investors/funds/[slug]) */
 export const JP_FUND_PAGES: FundPage[] = JP_FUNDS.map((f) => ({ slug: slugOf(f.cta.href), name: f.name }));

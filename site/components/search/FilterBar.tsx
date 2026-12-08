@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Container } from "@/components/layout/Container";
 import { Icon } from "@/components/ui/Icon";
 import { PanelFrame } from "@/components/ui/PanelFrame";
+import { InertLink } from "@/components/ui/InertLink";
 import { AppliedChips } from "./AppliedChips";
 import { LocationPanel } from "./panels/LocationPanel";
 import { TypePanel } from "./panels/TypePanel";
@@ -199,21 +200,16 @@ export function FilterBar({ filters, onApply, openPanel, onOpenPanel, view, onTo
     </button>
   );
 
-  // "Save search" (bookmark_add, beside Filters at 768+): the URL already carries the search, so the prototype only
-  // shows the saved state. A new search can be saved again.
-  const [savedKey, setSavedKey] = useState<string | null>(null);
-  const searchKey = JSON.stringify(filters);
-  const saved = savedKey === searchKey;
-  const saveButton = (
-    <button
-      type="button"
-      aria-pressed={saved}
-      onClick={() => setSavedKey(saved ? null : searchKey)}
-      className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-btn border bg-white px-3.5 text-sm transition-colors hover:border-ink ${saved ? "border-ink" : "border-line"}`}
+  // "Export all properties" (download, beside Filters at 768+): on the live site it downloads the whole portfolio as a
+  // list PDF. In the prototype it is inert and shows the not-part-of-the-prototype notice.
+  const exportButton = (
+    <InertLink
+      className="inline-flex h-11 shrink-0 items-center gap-2 rounded-btn border border-line bg-white px-3.5 text-sm transition-colors hover:border-ink"
     >
-      <Icon name={saved ? "bookmark_added" : "bookmark_add"} size={20} />
-      {saved ? "Search saved" : "Save search"}
-    </button>
+      <Icon name="download" size={20} />
+      Export all properties
+      <span className="sr-only"> (PDF)</span>
+    </InertLink>
   );
 
   const clearLocation = () => onApply({ ...filters, q: "", pref: [], area: null });
@@ -310,7 +306,7 @@ export function FilterBar({ filters, onApply, openPanel, onOpenPanel, view, onTo
                 {availPill}
               </div>
               <div className="hidden flex-1 lg:block" />
-              {saveButton}
+              {exportButton}
               {filtersButton}
             </>
           )}

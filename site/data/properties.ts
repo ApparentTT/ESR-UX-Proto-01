@@ -7,7 +7,7 @@
  *   (66,155 sqm site, 306,000 sqm GFA, completion 2028 onwards, Kawasaki, Kanagawa).
  * - Every other record carries realistic generic figures (GFA or a GFA range, site area,
  *   status, completion and one type-specific fact) for the cards, pins and preview.
- *   They match the "indicative" block that drives the filters, sort and map, and are
+ *   They match the "indicative" block that drives the filters, results order and map, and are
  *   prototype values, not published figures.
  * - listing: "linked" cards open a property detail page; "summary" cards are a
  *   top-line listing only (about one in three, never the real properties at their

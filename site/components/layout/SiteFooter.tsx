@@ -46,6 +46,7 @@ const ABOUT: Group = {
     { label: "Resources" },
     { label: "Corporate governance", href: "/about/corporate-governance" },
     { label: "Our people", href: "/about/our-people" },
+    { label: "Open roles", href: "/about/our-people/open-roles" },
   ],
 };
 const LEGAL = ["Terms & Conditions", "Privacy", "Cookies Policy"];

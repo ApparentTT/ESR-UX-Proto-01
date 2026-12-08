@@ -5,6 +5,7 @@ import { SplitBlock } from "@/components/sections/blocks/SplitBlock";
 import { StatRow } from "@/components/sections/stats/StatRow";
 import { MediaCardList } from "@/components/sections/cards/MediaCardGrid";
 import { TalentDevelopment } from "@/components/sections/infocards/TalentDevelopment";
+import { OpenRoles } from "@/components/sections/infocards/OpenRoles";
 import { ValueCards } from "@/components/sections/infocards/ValueCards";
 import { MobilityMarkets } from "@/components/sections/infocards/MobilityMarkets";
 import { QuoteCarousel } from "@/components/sections/carousels/QuoteCarousel";
@@ -12,7 +13,7 @@ import { FormBlock } from "@/components/sections/forms/FormBlock";
 import { Section } from "@/components/ui/Section";
 import { T } from "@/components/ui/type";
 import { PEOPLE_STATS } from "@/data/site/stats";
-import { PEOPLE_BENEFIT_CARDS, PEOPLE_BENEFITS_TITLE, PEOPLE_MOBILITY, PEOPLE_PURPOSE, PEOPLE_TALENT, PEOPLE_VALUES } from "@/data/site/careers";
+import { GROUP_PEOPLE_OPEN_ROLES, PEOPLE_BENEFIT_CARDS, PEOPLE_BENEFITS_TITLE, PEOPLE_MOBILITY, PEOPLE_PURPOSE, PEOPLE_TALENT, PEOPLE_VALUES } from "@/data/site/careers";
 import { PEOPLE_EMPLOYEE_QUOTES } from "@/data/site/quoteCarousels";
 import { PEOPLE_INTRO } from "@/data/site/pages/our-people";
 
@@ -36,8 +37,10 @@ export default function OurPeoplePage() {
         </h2>
         <MediaCardList variant="products3" cards={PEOPLE_BENEFIT_CARDS} className="mt-6 lg:mt-8" />
       </Section>
-      {/* "Talent development": 3 pillars + "See all open roles" (Open roles page) */}
+      {/* "Talent development": 3 pillars (no button: "See all open roles" is on the module below) */}
       <TalentDevelopment {...PEOPLE_TALENT} />
+      {/* "Open roles": three featured roles + "See all open roles" (Open roles page), as on the local page */}
+      <OpenRoles {...GROUP_PEOPLE_OPEN_ROLES} />
       {/* Employee quote carousel */}
       <QuoteCarousel {...PEOPLE_EMPLOYEE_QUOTES} />
       {/* "Mobility and growth at ESR" + market tiles (inert, external) */}

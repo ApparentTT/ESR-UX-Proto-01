@@ -13,6 +13,7 @@ import {
 } from "@/components/sections/estate/EstateSections";
 import { EstateBuildings, EstateGallery, EstateHero, EstateSlider, EstateStickyBar } from "@/components/sections/estate/EstateInteractive";
 import { ESTATE as E, ESTATE_ENQUIRY_ID, ESTATE_SPACE_ID } from "@/data/site/pages/estate-westlink";
+import { contactsVariant } from "@/config/prototype";
 
 export const metadata: Metadata = { title: "Westlink Industry Park | ESR — website prototype" };
 
@@ -21,8 +22,12 @@ export const metadata: Metadata = { title: "Westlink Industry Park | ESR — web
  * The editorial estate page for a flagship estate, separate from the property detail (leasing) page. The frame is
  * drawn with an Australia & NZ local header; the prototype has no Australian local site, so it uses the group shell
  * (header active item: Our portfolio). Resources links to the estate's planning documentation page.
+ * Prototype options for the leasing contacts: ?contacts=nophoto (no headshots), ?contacts=team (team contact only).
  */
-export default function WestlinkEstatePage() {
+type Props = { searchParams: Promise<{ contacts?: string }> };
+
+export default async function WestlinkEstatePage({ searchParams }: Props) {
+  const { contacts } = await searchParams;
   const space = `#${ESTATE_SPACE_ID}`;
   return (
     <PageShell>
@@ -37,7 +42,7 @@ export default function WestlinkEstatePage() {
       <EstateSlider copy={E.slider} />
       <EstateCommunity copy={E.community} />
       <EstateResources copy={E.resources} />
-      <EstateContacts copy={E.contacts} />
+      <EstateContacts copy={E.contacts} variant={contactsVariant(contacts)} enquiryId={ESTATE_ENQUIRY_ID} />
       {/* "Form — Enquiry" (2013:21849) */}
       <FormBlock variant="estateEnquiry" id={ESTATE_ENQUIRY_ID} />
       <EstateStickyBar copy={E.sticky} spaceId={ESTATE_SPACE_ID} enquiryId={ESTATE_ENQUIRY_ID} />

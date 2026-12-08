@@ -2,6 +2,8 @@ import { Breadcrumb, type Crumb } from "@/components/sections/local/LocalIntro";
 import { Icon } from "@/components/ui/Icon";
 import { SmartLink } from "@/components/ui/SmartLink";
 import type { DistanceStat, FeatureCard, JP_PROPERTY_DETAIL, PropertyContact } from "@/data/site/local/property-detail";
+import type { ContactsVariant } from "@/config/prototype";
+import { GoToEnquiryButton } from "./EnquireButton";
 import { PropertyAccordions } from "./PropertyAccordions";
 
 /**
@@ -83,13 +85,44 @@ export function KeyDistances({ stats }: { stats: DistanceStat[] }) {
 /**
  * Contact cards beside the enquiry form (1507:52338): white, radius 12, 20/18 padding (18/16 at 390), a 52px
  * (48) grey circle, Medium 16 name over muted 13 lines. The email is a mailto link when it is a real address.
+ * Prototype variants (?contacts=): "nophoto" drops the circles and tightens the cards; "team" shows no individuals,
+ * one card with the team phone and email and an Enquire button to the form.
  */
-export function EnquiryContacts({ contacts }: { contacts: PropertyContact[] }) {
+export function EnquiryContacts({
+  contacts,
+  variant = "people",
+  team,
+}: {
+  contacts: PropertyContact[];
+  variant?: ContactsVariant;
+  team: { title: string; phone: string; email: string; enquire: string };
+}) {
+  if (variant === "team") {
+    return (
+      <div className="flex flex-col gap-4 rounded-card bg-white px-[18px] py-5 md:px-5">
+        <div className="flex flex-col gap-2 leading-[1.5]">
+          <h3 className="text-[16px] font-medium text-ink">{team.title}</h3>
+          <p className="flex items-center gap-2 text-[13px] text-muted">
+            <Icon name="call" size={16} />
+            {team.phone}
+          </p>
+          <p className="flex items-center gap-2 text-[13px] text-muted">
+            <Icon name="mail" size={16} />
+            <a href={`mailto:${team.email}`} className="underline-offset-2 hover:text-ink hover:underline">
+              {team.email}
+            </a>
+          </p>
+        </div>
+        <GoToEnquiryButton label={team.enquire} />
+      </div>
+    );
+  }
+  const photo = variant === "people";
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className={`flex flex-col ${photo ? "gap-4" : "gap-3"}`}>
       {contacts.map((c) => (
-        <li key={c.name} className="flex items-center gap-3.5 rounded-card bg-white px-[18px] py-4 md:px-5 md:py-[18px]">
-          <span aria-hidden="true" className="size-12 shrink-0 rounded-full bg-line md:size-[52px]" />
+        <li key={c.name} className={`flex items-center gap-3.5 rounded-card bg-white ${photo ? "px-[18px] py-4 md:px-5 md:py-[18px]" : "px-[18px] py-3.5 md:px-5"}`}>
+          {photo && <span aria-hidden="true" className="size-12 shrink-0 rounded-full bg-line md:size-[52px]" />}
           <div className="flex min-w-0 flex-1 flex-col gap-[3px] leading-[1.5]">
             <p className="text-[16px] font-medium text-ink">{c.name}</p>
             <p lang={c.secondLang} className="text-[13px] text-muted">

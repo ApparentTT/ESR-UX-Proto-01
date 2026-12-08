@@ -6,7 +6,6 @@ import { Icon } from "@/components/ui/Icon";
 import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { HIT, T } from "@/components/ui/type";
-import { Breadcrumb } from "@/components/sections/local/LocalIntro";
 import { CheckboxField, FieldError, InputField, SelectField, TextAreaField, useValidatedForm, type FieldRule } from "@/components/sections/forms/fields";
 import { ErrorSummary, SubmitButton, useEnquiryStatus } from "@/components/sections/forms/FormConfirmation";
 import type { JP_TOUR_PAGE, Tour, TourSession } from "@/data/site/local/property-tours";
@@ -23,7 +22,9 @@ type Registration = { email: string; sessions: TourSession[]; attendees: string;
 
 /**
  * A property tour's page (registration flow, Figma section 1258:28435):
- * - 02 Tour detail + sign-up form (1991:23815, mobile 1993:24863). Intro: breadcrumb, "← All tours", Bold 48
+ * These are HubSpot pages on the live site: the page shell draws the logo-only header and there is no breadcrumb
+ * (client feedback round).
+ * - 02 Tour detail + sign-up form (1991:23815, mobile 1993:24863). Intro: "← All tours", Bold 48
  *   event name, the property and city, date / time / address, and an "XX places left" chip. Body: a 2-column
  *   layout, the facade, About this tour, Agenda (time + item rows), What you'll see (icon tiles) and Getting there
  *   (map + access notes) on the left, "Register for this tour" in a bordered card on the right. On mobile the
@@ -31,20 +32,19 @@ type Registration = { email: string; sessions: TourSession[]; attendees: string;
  * - 03 Registered (1991:24052, mobile 1993:25028): a valid Register swaps the card for "You’re registered"
  *   (green border and check, the summary of what was entered, Add to calendar, Back to all tours, View the
  *   property) and the intro chip reads "Registered". Add to calendar downloads an .ics invite for the chosen
- *   sessions. Back to all tours opens the list with this tour marked Registered (04, 1993:24599).
+ *   sessions. Back to all tours opens the list (?registered=<id>), which shows as the normal list: the ESR site
+ *   cannot know that someone registered on HubSpot.
  * Nothing is sent: the form validates on the client, as the other prototype forms do.
  */
 export function TourDetail({ tour, copy, propertyHref }: { tour: Tour; copy: Copy; propertyHref: string | null }) {
   const d = tour.detail!;
   const [done, setDone] = useState<Registration | null>(null);
-  const crumbs = [...copy.breadcrumb, { label: tour.name, href: null }];
 
   return (
     <>
       {/* Intro (1991:23852) */}
       <section className="bg-white pb-8 pt-8 md:pt-10 lg:pb-11 lg:pt-10">
         <Container className="flex flex-col gap-3">
-          <Breadcrumb items={crumbs} />
           <SmartLink href={copy.back.href} className={`group inline-flex w-fit items-center gap-1.5 text-[14px] font-medium leading-5 text-ink ${HIT}`}>
             <Icon name="arrow_back" size={16} className="transition-transform group-hover:-translate-x-0.5" />
             <span className="group-hover:underline group-hover:underline-offset-4">{copy.back.label}</span>

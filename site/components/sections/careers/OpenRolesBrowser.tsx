@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { InertLink } from "@/components/ui/InertLink";
 import { FilterDropdown } from "@/components/ui/FilterDropdown";
-import { COUNTRIES, DEPARTMENTS, OPEN_ROLES_COPY as C, ROLES, type Department, type Market } from "@/data/site/openRoles";
+import { COUNTRIES, DEPARTMENTS, OPEN_ROLES_COPY as C, ROLES, type Department, type Market, type Role } from "@/data/site/openRoles";
 
 /**
  * Open roles page body (Figma "OpenRoles local" 2339:628, mobile 2339:989; the primary layout for Group and local).
@@ -15,12 +15,17 @@ import { COUNTRIES, DEPARTMENTS, OPEN_ROLES_COPY as C, ROLES, type Department, t
  * its role count; countries with no roles are greyed out and show the empty state. Bottom sheet on mobile.
  * "Search all countries" is a text link under the field. Department chips (dropdown on mobile) keep their value
  * across countries unless the department has no roles there. Each department shows up to 4 roles, then "View all".
+ * Few roles (client feedback round): when the results are FLAT_MAX or fewer they are one flat list, each row naming
+ * its department, with no department headings. Department chips and the mobile dropdown are left out too when
+ * the country itself has FLAT_MAX or fewer roles (with more, they stay so a department filter can be cleared).
  */
 type Scope = "market" | "all" | string;
 const PER_GROUP = 4;
+/** At or below this many results the list is flat (no department groups) */
+const FLAT_MAX = 5;
 
-export function OpenRolesBrowser({ market, enquiryHref }: { market: Market; enquiryHref: string }) {
-  const [scope, setScope] = useState<Scope>("market");
+export function OpenRolesBrowser({ market, enquiryHref, initialScope = "market" }: { market: Market; enquiryHref: string; initialScope?: Scope }) {
+  const [scope, setScope] = useState<Scope>(initialScope);
   const [dept, setDept] = useState<Department | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const topRef = useRef<HTMLDivElement>(null);
@@ -31,8 +36,11 @@ export function OpenRolesBrowser({ market, enquiryHref }: { market: Market; enqu
   const where = (s: Scope) => (s === "all" ? "all" : s === "market" ? market.name : countryName(s));
 
   const scoped = useMemo(() => inScope(scope), [scope]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = dept ? scoped.filter((r) => r.department === dept) : scoped;
-  const deptCounts = DEPARTMENTS.map((d) => ({ d, n: scoped.filter((r) => r.department === d).length })).filter((x) => x.n > 0);
+  // A country with only a few roles has no department filter, so a department kept from another country is ignored
+  const filterable = scoped.length > FLAT_MAX;
+  const shown = dept && filterable ? scoped.filter((r) => r.department === dept) : scoped;
+  const flat = shown.length <= FLAT_MAX;
+  const deptCounts = filterable ? DEPARTMENTS.map((d) => ({ d, n: scoped.filter((r) => r.department === d).length })).filter((x) => x.n > 0) : [];
 
   const choose = (s: Scope) => {
     setScope(s);
@@ -54,16 +62,18 @@ export function OpenRolesBrowser({ market, enquiryHref }: { market: Market; enqu
         <Container className="flex flex-col gap-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-end">
             <CountryPicker scope={scope} label={label} market={market} onChoose={choose} />
-            <div className="md:hidden [&>div]:w-full [&>div>button]:w-full [&>div>button]:justify-between">
-              <span className="mb-1.5 block text-[13px] font-medium text-muted">{C.departmentLabel}</span>
-              <FilterDropdown
-                label={C.departmentLabel}
-                allLabel={C.allDepartments}
-                options={deptCounts.map((x) => ({ id: x.d, label: `${x.d} (${x.n})` }))}
-                value={dept}
-                onChange={(v) => setDept(v as Department | null)}
-              />
-            </div>
+            {filterable && (
+              <div className="md:hidden [&>div]:w-full [&>div>button]:w-full [&>div>button]:justify-between">
+                <span className="mb-1.5 block text-[13px] font-medium text-muted">{C.departmentLabel}</span>
+                <FilterDropdown
+                  label={C.departmentLabel}
+                  allLabel={C.allDepartments}
+                  options={deptCounts.map((x) => ({ id: x.d, label: `${x.d} (${x.n})` }))}
+                  value={dept}
+                  onChange={(v) => setDept(v as Department | null)}
+                />
+              </div>
+            )}
           </div>
           <p className="flex items-start gap-2 text-[13px] leading-5 text-muted md:text-[14px]">
             <Icon name="info" size={18} className="shrink-0" />
@@ -114,6 +124,13 @@ export function OpenRolesBrowser({ market, enquiryHref }: { market: Market; enqu
                 </Button>
               </div>
             </div>
+          ) : flat ? (
+            // Few roles: one list, the department in each row's meta line
+            <ul role="list">
+              {shown.map((r) => (
+                <RoleRow key={r.id} role={r} showDepartment />
+              ))}
+            </ul>
           ) : (
             DEPARTMENTS.map((d) => {
               const list = shown.filter((r) => r.department === d);
@@ -127,22 +144,7 @@ export function OpenRolesBrowser({ market, enquiryHref }: { market: Market; enqu
                   </h3>
                   <ul role="list">
                     {visible.map((r) => (
-                      <li key={r.id} className="flex items-center gap-3 border-t border-line py-4 md:py-5">
-                        <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5">
-                          <span className="text-[16px] font-medium text-ink md:text-[18px]">{r.title}</span>
-                          <span className="text-[13px] text-muted md:text-[14px]">
-                            {r.location}  ·  Full-time  ·  Posted {r.posted} day{r.posted === 1 ? "" : "s"} ago
-                          </span>
-                        </div>
-                        <InertLink className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-ink hover:underline hover:underline-offset-4">
-                          <span className="hidden md:inline">{C.viewRole}</span>
-                          <span className="sr-only md:hidden">
-                            {C.viewRole}: {r.title}
-                          </span>
-                          <span className="sr-only">(opens Workable)</span>
-                          <Icon name="open_in_new" size={18} />
-                        </InertLink>
-                      </li>
+                      <RoleRow key={r.id} role={r} />
                     ))}
                   </ul>
                   {list.length > PER_GROUP && (
@@ -175,6 +177,28 @@ export function OpenRolesBrowser({ market, enquiryHref }: { market: Market; enqu
         </Container>
       </section>
     </>
+  );
+}
+
+function RoleRow({ role: r, showDepartment = false }: { role: Role; showDepartment?: boolean }) {
+  return (
+    <li className="flex items-center gap-3 border-t border-line py-4 md:py-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1 md:gap-1.5">
+        <span className="text-[16px] font-medium text-ink md:text-[18px]">{r.title}</span>
+        <span className="text-[13px] text-muted md:text-[14px]">
+          {showDepartment && <>{r.department}  ·  </>}
+          {r.location}  ·  Full-time  ·  Posted {r.posted} day{r.posted === 1 ? "" : "s"} ago
+        </span>
+      </div>
+      <InertLink className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-medium text-ink hover:underline hover:underline-offset-4">
+        <span className="hidden md:inline">{C.viewRole}</span>
+        <span className="sr-only md:hidden">
+          {C.viewRole}: {r.title}
+        </span>
+        <span className="sr-only">(opens Workable)</span>
+        <Icon name="open_in_new" size={18} />
+      </InertLink>
+    </li>
   );
 }
 

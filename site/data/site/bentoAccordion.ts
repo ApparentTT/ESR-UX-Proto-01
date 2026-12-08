@@ -63,10 +63,13 @@ export const DC_EXPLORE_PORTFOLIO: BentoAccordionProps = {
   currentHref: "/portfolio/data-centres",
 };
 
-/** Adjacent infrastructure §7 (Figma 2184:26441): all three tiles, Industrial and logistics open; this page's tile is current */
+/**
+ * Adjacent infrastructure §7 (Figma 2184:26441): as on DC, the page's own tile is left out (client feedback round);
+ * Industrial and logistics, with its Properties and Developments cards, is open and Data centres sits on the right.
+ */
 export const AI_OUR_ASSETS: BentoAccordionProps = {
   description: LOREM_2,
-  tiles: BENTO_TILES,
+  tiles: [BENTO_TILES[0], BENTO_TILES[1]],
   currentHref: "/portfolio/adjacent-infrastructure",
 };
 

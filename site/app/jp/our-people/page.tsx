@@ -37,7 +37,8 @@ export default function JapanOurPeoplePage() {
         </h2>
         <MediaCardList variant="products3" cards={PEOPLE_BENEFIT_CARDS} className="mt-6 lg:mt-8" />
       </Section>
-      <TalentDevelopment {...PEOPLE_TALENT} cta={{ label: "See all open roles", href: "/jp/our-people/open-roles" }} />
+      {/* "Talent development": 3 pillars (no button: "See all open roles" is on the module below) */}
+      <TalentDevelopment {...PEOPLE_TALENT} />
       {/* "Open roles in [Market]": three featured roles + "See all open roles" (Open roles page) */}
       <OpenRoles {...PEOPLE_OPEN_ROLES} />
       <QuoteCarousel {...PEOPLE_EMPLOYEE_QUOTES} />

@@ -15,7 +15,7 @@ import { NEWS_ARTICLES, NEWS_INTRO, NEWS_MARKETS, NEWS_TOPICS, NEWS_TYPES } from
 import { CAP_CASE_STUDIES, SCS_CASE_STUDIES } from "@/data/site/caseStudies";
 import { LEADERS } from "@/data/site/leaders";
 import { CGOV_DOCUMENTS, SGOV_POLICIES } from "@/data/site/documents";
-import { FLAGSHIP_FUNDS, REITS, REITS_LABEL } from "@/data/site/funds";
+import { FLAGSHIP_PRODUCT_TYPES, REITS, REITS_LABEL } from "@/data/site/funds";
 import { HOME_WHO_WE_ARE } from "@/data/site/pages/home";
 import { PORT_INTRO, PROP_INTRO } from "@/data/site/pages/portfolio";
 import { DEV_INTRO } from "@/data/site/pages/developments";
@@ -203,17 +203,19 @@ function buildIndex(): SearchEntry[] {
           keywords: [list.title, "download"],
         });
 
-  FLAGSHIP_FUNDS.forEach((f, i) =>
+  FLAGSHIP_PRODUCT_TYPES.forEach((t, i) => {
+    // The card's first linked fund, else the card on /investors
+    const linked = t.funds.find((f) => f.href)?.href;
     out.push({
       id: `fund:flagship-${i}`,
       type: "fund",
-      title: f.name,
-      excerpt: tidy(f.meta),
-      href: f.cta.href,
-      path: f.cta.href ?? "/investors",
+      title: t.name,
+      excerpt: tidy(t.funds.map((f) => f.name).join(" · ")),
+      href: linked ?? "/investors#flagship-funds",
+      path: linked ?? "/investors",
       keywords: ["Flagship funds", "Invest with ESR"],
-    }),
-  );
+    });
+  });
   for (const r of REITS)
     out.push({
       id: `fund:reit-${r.name}`,

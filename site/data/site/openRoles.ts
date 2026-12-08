@@ -1,8 +1,10 @@
 /**
  * Open roles page (Figma: Our people section, "Open roles page" row: OpenRoles local 2339:628 is the primary
  * layout for both Group and local; Country dropdown open 2341:2). Roles come from Workable on the live site, so
- * "View role" is inert here. Placeholder roles, generated so the counts match the wireframes: 86 roles across
- * 13 countries; Australia 12 and New Zealand 3 (15 for the Australia and New Zealand market).
+ * "View role" is inert here. Placeholder roles across 13 countries, generated per department mix; Australia's four
+ * are written out (client feedback round) so picking Australia shows the short flat list, while the Australia and
+ * New Zealand market default (Australia 4 + New Zealand 3 = 7) keeps the department groups. Totals are counted from
+ * ROLES, never typed.
  */
 
 export const DEPARTMENTS = [
@@ -50,9 +52,18 @@ const TITLES: Record<Department, string[]> = {
   Corporate: ["HR Business Partner", "People and Culture Advisor", "Legal Counsel", "Marketing Manager"],
 };
 
-/** Roles per department, per country (order of DEPARTMENTS) */
+/** Countries whose roles are written out rather than generated (department, title and city as listed) */
+const FIXED: Record<string, Omit<Role, "id" | "country">[]> = {
+  au: [
+    { title: "Senior Asset Manager", department: "Property and asset management", location: "Sydney, NSW", posted: 2 },
+    { title: "Development Manager", department: "Development and construction", location: "Melbourne, VIC", posted: 3 },
+    { title: "Financial Controller", department: "Finance", location: "Sydney, NSW", posted: 5 },
+    { title: "HR Business Partner", department: "Corporate", location: "Brisbane, QLD", posted: 1 },
+  ],
+};
+
+/** Roles per department, per country (order of DEPARTMENTS); countries in FIXED are left out */
 const MIX: Record<string, number[]> = {
-  au: [4, 3, 2, 2, 1],
   nz: [1, 1, 0, 0, 1],
   cn: [4, 3, 2, 1, 1],
   hk: [2, 1, 2, 1, 1],
@@ -68,16 +79,18 @@ const MIX: Record<string, number[]> = {
 };
 
 export const ROLES: Role[] = COUNTRIES.flatMap((c, ci) =>
-  DEPARTMENTS.flatMap((department, d) =>
-    Array.from({ length: MIX[c.id][d] }, (_, i) => ({
-      id: `${c.id}-${d}-${i}`,
-      title: TITLES[department][(i + ci) % TITLES[department].length],
-      department,
-      country: c.id,
-      location: c.cities[i % c.cities.length],
-      posted: [2, 3, 5, 1, 7, 4, 6][(i + d) % 7],
-    })),
-  ),
+  FIXED[c.id]
+    ? FIXED[c.id].map((r, i) => ({ ...r, id: `${c.id}-${i}`, country: c.id }))
+    : DEPARTMENTS.flatMap((department, d) =>
+        Array.from({ length: MIX[c.id][d] }, (_, i) => ({
+          id: `${c.id}-${d}-${i}`,
+          title: TITLES[department][(i + ci) % TITLES[department].length],
+          department,
+          country: c.id,
+          location: c.cities[i % c.cities.length],
+          posted: [2, 3, 5, 1, 7, 4, 6][(i + d) % 7],
+        })),
+      ),
 );
 
 export const OPEN_ROLES_COPY = {

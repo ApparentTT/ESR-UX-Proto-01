@@ -22,15 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /**
  * /jp/property-tours/[tour]: a tour page with its registration form (PropertyTours — 02 Tour detail + sign-up form
  * 1991:23815, mobile 1993:24863) and, after Register, the confirmation (03 Registered 1991:24052, mobile
- * 1993:25028). Reached from Sign-up on /jp/property-tours. Local nav: Our portfolio. The page draws its own
- * breadcrumb (with the event name), so the shell's is not used.
+ * 1993:25028). Reached from Sign-up on /jp/property-tours. On the live site these are HubSpot pages, so they
+ * have the logo-only header and no breadcrumb.
  */
 export default async function JapanPropertyTourPage({ params }: Props) {
   const { tour } = await params;
   const t = bookable.find((x) => x.id === tour);
   if (!t) notFound();
   return (
-    <LocalPageShell>
+    <LocalPageShell header="logo">
       <TourDetail tour={t} copy={JP_TOUR_PAGE} propertyHref={jpPropertyHref(t.detail!.property)} />
     </LocalPageShell>
   );

@@ -25,7 +25,7 @@ function barAnchorTop() {
 }
 
 export function SearchExperience() {
-  const { filters, sort, setFilters, setSort, params } = useSearchState();
+  const { filters, setFilters, params } = useSearchState();
   const router = useRouter();
   const isDesktop = useMediaQuery(DESKTOP_QUERY, true);
 
@@ -56,7 +56,7 @@ export function SearchExperience() {
     return k.toString();
   }, [params]);
 
-  const results = useMemo(() => sortProperties(filterProperties(filters), sort), [filters, sort]);
+  const results = useMemo(() => sortProperties(filterProperties(filters)), [filters]);
   const total = results.length;
   const { shown, hasMore, loading, loadMore } = useInfiniteBatches(total, queryKey);
   const visible = useMemo(() => results.slice(0, shown), [results, shown]);
@@ -221,7 +221,7 @@ export function SearchExperience() {
         ) : (
           <>
             <Container>
-              <ResultsHeader title={title} subtitle={subtitle} sort={sort} onSort={setSort} />
+              <ResultsHeader title={title} subtitle={subtitle} />
             </Container>
             <Container className="pb-8 lg:grid lg:grid-cols-[minmax(0,1.53fr)_minmax(0,1fr)] lg:gap-8">
               <div

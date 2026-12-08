@@ -18,3 +18,12 @@ export function EnquireButton({ label }: { label: string }) {
     </Button>
   );
 }
+
+/** "Enquire" on the team-only leasing contact (?contacts=team): the outline button, to the enquiry form like Enquire now */
+export function GoToEnquiryButton({ label }: { label: string }) {
+  return (
+    <Button variant="outlineDark" onClick={() => goToEnquiry()} className="w-full">
+      {label}
+    </Button>
+  );
+}

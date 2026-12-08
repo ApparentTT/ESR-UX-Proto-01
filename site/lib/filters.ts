@@ -15,7 +15,6 @@ import { PLACES } from "@/data/mapGeometry";
 import { centroid, isDegenerate, pointInPolygon, type LatLng } from "./geo";
 
 export type AvailFilter = "now" | "6m" | "12m";
-export type SortId = "newest" | "size" | "availability";
 export type Bbox = [south: number, west: number, north: number, east: number];
 
 export type Filters = {
@@ -116,11 +115,6 @@ export function parseFilters(sp: ParamsLike): Filters {
     bbox: bboxParts.length === 4 && bboxParts.every(Number.isFinite) ? (bboxParts as Bbox) : null,
     area: parseArea(sp.get("area")),
   };
-}
-
-export function parseSort(sp: ParamsLike): SortId {
-  const s = sp.get("sort");
-  return s === "size" || s === "availability" ? s : "newest";
 }
 
 /** Writes filters in a stable, readable order: q, pref, type, min, max, avail, ... */
@@ -247,17 +241,9 @@ export function countMatching(f: Filters) {
   return n;
 }
 
-export function sortProperties(list: Property[], sort: SortId) {
-  const out = [...list];
-  if (sort === "size") out.sort((a, b) => b.indicative.sizeSqm - a.indicative.sizeSqm);
-  else if (sort === "availability")
-    out.sort(
-      (a, b) =>
-        Number(a.indicative.preLease) - Number(b.indicative.preLease) ||
-        AVAIL_RANK[a.indicative.availability] - AVAIL_RANK[b.indicative.availability],
-    );
-  else out.sort((a, b) => b.indicative.listed.localeCompare(a.indicative.listed));
-  return out;
+/** Results are listed newest first (the Sort control was removed in the client feedback round). */
+export function sortProperties(list: Property[]) {
+  return [...list].sort((a, b) => b.indicative.listed.localeCompare(a.indicative.listed));
 }
 
 /* ---------- Facet counts (live, against a draft) ---------- */

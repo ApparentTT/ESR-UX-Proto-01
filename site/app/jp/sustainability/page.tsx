@@ -19,7 +19,8 @@ export const metadata: Metadata = { title: "Sustainability | ESR Japan — websi
 
 /**
  * /jp/sustainability: Local_SustainabilityOverview (2265:307, mobile 2265:669). Local nav: Sustainability.
- * The group overview with Japan progress on "Our programs" (4 of 10 completed, a status on each program).
+ * The group overview with Japan progress on "Our programs": a status on each program (4 of 10 completed). The
+ * "X of 10 completed" panel stays hidden until 6 or more are completed (summaryFrom).
  */
 export default function JapanSustainabilityPage() {
   return (

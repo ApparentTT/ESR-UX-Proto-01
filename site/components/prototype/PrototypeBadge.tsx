@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { PAGES } from "@/config/site";
+import { designNotesFor } from "@/data/site/designNotes";
 
 /** Direct links so the client can jump to any state without producing it themselves. */
 const STATES: { n: number; label: string; href: string }[] = [
@@ -34,6 +35,7 @@ export function PrototypeBadge() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const notes = designNotesFor(pathname);
 
   useEffect(() => {
     if (!open) return;
@@ -74,6 +76,22 @@ export function PrototypeBadge() {
             <p className="text-[13px] leading-relaxed text-muted">
               This is a wireframe prototype. Content and imagery are placeholder, figures are indicative, and the map is simulated.
             </p>
+
+            {/* Wireframe notes for the design stage on this route (data/site/designNotes.ts); left out when there are none */}
+            {notes.length > 0 && (
+              <details open className="group mt-3 rounded-btn border border-line">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 px-3 text-[13px] font-medium text-ink focus-inset [&::-webkit-details-marker]:hidden">
+                  <Icon name="edit_note" size={18} className="text-muted" />
+                  <span className="flex-1">Design notes for this page</span>
+                  <Icon name="expand_more" size={18} className="text-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <ul className="flex list-disc flex-col gap-1.5 pb-3 pl-8 pr-3 text-[13px] leading-relaxed text-muted-surface">
+                  {notes.map((n) => (
+                    <li key={n}>{n}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
 
             <div role="tablist" aria-label="Prototype links" className="mt-3 grid grid-cols-2 gap-1 rounded-btn bg-surface p-1">
               {(
@@ -181,6 +199,13 @@ export function PrototypeBadge() {
       >
         <Icon name={open ? "close" : "science"} size={18} />
         Prototype
+        {/* A small dot when this page has design notes */}
+        {!open && notes.length > 0 && (
+          <>
+            <span aria-hidden="true" className="-mr-1 size-2 rounded-full bg-white" />
+            <span className="sr-only">(design notes for this page)</span>
+          </>
+        )}
       </button>
     </div>
   );

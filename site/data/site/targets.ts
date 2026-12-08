@@ -64,4 +64,6 @@ export const JP_SUS_PROGRESS: ProgramsProgress = {
   note: "Status is updated by the Japan team as programs are completed.",
   completedLabel: "Completed in Japan",
   inProgressLabel: "In progress",
+  /** The "X of 10 completed" panel is a future version: shown once Japan has completed 6 or more */
+  summaryFrom: 6,
 };

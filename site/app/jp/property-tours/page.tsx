@@ -8,16 +8,17 @@ import { JP_TOURS, JP_TOURS_COPY, JP_TOURS_INTRO, JP_TOURS_NEWSLETTER_ID, JP_TOU
 
 export const metadata: Metadata = { title: "Property tours | ESR Japan — website prototype" };
 
-type Props = { searchParams: Promise<{ state?: string; registered?: string }> };
+type Props = { searchParams: Promise<{ state?: string }> };
 
 /**
  * /jp/property-tours: Local_PropertyTours (Primary wireframes 1340:77584, mobile 1340:77585) with its clicked
  * state and annotation (pins open a card and highlight the tour in the list). Local nav: Our portfolio.
- * States: ?registered=<tour id> is "04 Back to tours (registered)" (1993:24599, mobile 1993:25417), reached from
- * a tour page's "Back to all tours"; ?state=no-tours is the no-upcoming-tours state (1911:2, 1911:47).
+ * States: ?state=no-tours is the no-upcoming-tours state (1911:2, 1911:47). ?registered=<tour id> (a tour page's
+ * "Back to all tours") still works but shows the normal list: registration happens on HubSpot, so the ESR site
+ * cannot show a "Registered" state.
  */
 export default async function JapanPropertyToursPage({ searchParams }: Props) {
-  const { state, registered } = await searchParams;
+  const { state } = await searchParams;
   return (
     <LocalPageShell>
       <LocalIntro variant="display" breadcrumb={JP_TOURS_INTRO.breadcrumb} title={JP_TOURS_INTRO.title} body={JP_TOURS_INTRO.body} />
@@ -25,7 +26,6 @@ export default async function JapanPropertyToursPage({ searchParams }: Props) {
       <PropertyTours
         tours={JP_TOURS}
         copy={JP_TOURS_COPY}
-        registered={registered ?? null}
         empty={state === "no-tours"}
         notifyId={JP_TOURS_NEWSLETTER_ID}
       />

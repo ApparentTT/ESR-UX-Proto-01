@@ -41,7 +41,7 @@ export default function AdjacentInfrastructurePage() {
       <FundCards {...AI_FUND_ASSETS} />
       {/* "Invest with ESR" */}
       <SplitBlock {...AI_INVEST} />
-      {/* "Our asset classes": Industrial and logistics open, this page's tile marked current */}
+      {/* "Our asset classes": Industrial and logistics open, Data centres on the right (no Adjacent infrastructure tile) */}
       <BentoAccordion {...AI_OUR_ASSETS} />
       {/* "The latest from across our markets" */}
       <SectionHeading {...LATEST_HEADINGS.investors} />

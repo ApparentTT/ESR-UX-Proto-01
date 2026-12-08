@@ -5,16 +5,16 @@ import { SectionHeading } from "@/components/sections/SectionHeading";
 import { FullWidthImage } from "@/components/sections/blocks/FullWidthImage";
 import { TrackRecord } from "@/components/sections/stats/TrackRecord";
 import { ProductSuite } from "@/components/sections/infocards/ProductSuite";
-import { FundCards } from "@/components/sections/infocards/FundCards";
+import { FlagshipFundCarousel } from "@/components/sections/infocards/FlagshipFundCarousel";
 import { LogoMarquee } from "@/components/sections/carousels/LogoMarquee";
 import { NewsCardRow } from "@/components/sections/cards/NewsCardRow";
 import { FormBlock } from "@/components/sections/forms/FormBlock";
 import { TRACK_RECORD } from "@/data/site/trackRecord";
 import { INV_PRODUCT_SUITE } from "@/data/site/productSuite";
 import { INV_FLAGSHIP_FUNDS } from "@/data/site/flagshipFunds";
+import { INV_ENQUIRY_ID, INV_INTRO } from "@/data/site/pages/investors";
 import { INV_INVESTORS } from "@/data/site/logoMarquees";
 import { INV_LATEST, LATEST_HEADINGS } from "@/data/site/latest";
-import { INV_INTRO } from "@/data/site/pages/investors";
 
 export const metadata: Metadata = { title: "Invest with ESR | ESR — website prototype" };
 
@@ -30,15 +30,16 @@ export default function InvestorsPage() {
       <TrackRecord {...TRACK_RECORD} />
       {/* §4 "Investment product suite": six product types + the listed REITs panel (REITs link out) */}
       <ProductSuite {...INV_PRODUCT_SUITE} />
-      {/* §5 "Flagship funds by product type" (id flagship-funds: the header and footer "Our funds" links land here) */}
-      <FundCards {...INV_FLAGSHIP_FUNDS} />
+      {/* §5 "Flagship funds by product type": six product types in a carousel, Enquire goes to the form (id flagship-funds:
+          the header and footer "Our funds" links land here) */}
+      <FlagshipFundCarousel {...INV_FLAGSHIP_FUNDS} enquiryId={INV_ENQUIRY_ID} />
       {/* §6 "Our investors" logo strip */}
       <LogoMarquee {...INV_INVESTORS} />
       {/* §7 "The latest from across our markets" */}
       <SectionHeading {...LATEST_HEADINGS.investors} />
       <NewsCardRow cards={INV_LATEST} />
       {/* §8 */}
-      <FormBlock variant="investorEnquiry" />
+      <FormBlock variant="investorEnquiry" id={INV_ENQUIRY_ID} />
     </PageShell>
   );
 }

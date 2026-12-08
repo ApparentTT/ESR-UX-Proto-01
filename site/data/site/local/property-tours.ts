@@ -5,7 +5,8 @@
  * a time; past tours have no pin.
  * Sign-up opens the tour's page, /jp/property-tours/[tour] (registration flow 1993:24304 → 1991:23815 →
  * 1991:24052 → 1993:24599): tour detail with "Register for this tour", then "You’re registered" with Add to
- * calendar, and Back to all tours, where the tour reads "Registered" under a toast (?registered=<tour>).
+ * calendar, and Back to all tours (?registered=<tour>), which shows the normal list: these are HubSpot pages,
+ * so the ESR site cannot know someone registered.
  * The no-tours states (1911:2, 1911:47, annotation 1911:148) are /jp/property-tours?state=no-tours.
  * Pin positions are the property locations (Higashi-Ogishima 2 and Itami from the property search data).
  */
@@ -122,10 +123,6 @@ export const JP_TOURS_COPY = {
   selectedBadge: "Selected on map",
   signUp: "Sign-up",
   signUpClosed: "Sign-up closed",
-  /** Registered row (1993:24599) */
-  registered: "Registered",
-  /** Toast / Registered (1993:24600): {name} and {day} are filled in from the tour */
-  registeredToast: "You’re registered for {name} on {day}. Confirmation sent to your email.",
   close: "Close",
   /** No upcoming tours (1911:2) */
   noUpcomingCount: "0 upcoming",
@@ -140,14 +137,8 @@ export const JP_TOURS_NEWSLETTER_ID = "next-tour";
 
 export const jpTourHref = (t: Tour) => `/jp/property-tours/${t.id}`;
 
-/** The tour page (1991:23815, mobile 1993:24863) and its confirmation (1991:24052, mobile 1993:25028), verbatim */
+/** The tour page (1991:23815, mobile 1993:24863) and its confirmation (1991:24052, mobile 1993:25028), verbatim. HubSpot pages: no breadcrumb. */
 export const JP_TOUR_PAGE = {
-  breadcrumb: [
-    { label: "Home", href: "/jp" },
-    { label: "Our portfolio", href: JP.portfolio },
-    { label: "Properties", href: JP.properties },
-    { label: "Property tours", href: "/jp/property-tours" },
-  ],
   back: { label: "All tours", href: "/jp/property-tours" },
   placesLeft: "XX places left",
   registered: "Registered",

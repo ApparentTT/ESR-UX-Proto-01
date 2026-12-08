@@ -14,6 +14,8 @@ import { PAD, T } from "@/components/ui/type";
  * a summary panel ("4 of 10 programs completed in Japan", a 10-segment bar and a note) sits above the
  * groups, completed tiles show check_circle in the visual and a surface "Completed in Japan" footer,
  * the rest an "In progress" (pending) footer. On mobile completed tiles take the surface fill.
+ * `summaryFrom` hides the summary panel until that many programs are completed (client feedback round: Japan
+ * shows it from 6, a future version), while the per-program status stays on the tiles.
  */
 export type ProgramStatus = "completed" | "in-progress";
 
@@ -34,6 +36,8 @@ export type ProgramsProgress = {
   note: string;
   completedLabel: string;
   inProgressLabel: string;
+  /** Show the summary panel only once this many programs are completed (default: always) */
+  summaryFrom?: number;
 };
 
 /** lg column spans (out of 5) and inner tile columns per objective, in Figma order */
@@ -70,7 +74,7 @@ export function SustainabilityPrograms({
         <p className={`${T.sub18} lg:max-w-[538px] lg:flex-1 lg:leading-[1.48]`}>{sub}</p>
       </div>
 
-      {progress && (
+      {progress && done >= (progress.summaryFrom ?? 0) && (
         <div className="flex flex-col gap-3 rounded-control bg-surface p-4 md:p-6">
           <p className="flex flex-wrap items-baseline gap-x-2.5">
             <span className="text-[24px] font-bold leading-[1.2] text-ink lg:text-[32px]">

@@ -532,7 +532,10 @@ const A = {
   governance: { title: "Corporate governance", text: "Reports, policies and disclosures", href: "/about/corporate-governance" },
 } satisfies Record<string, NavItem>;
 
-/** "Our people" has no link drawn; the heading links to the built page, styled as drawn. */
+/**
+ * "Our people" has no link drawn; the heading links to the built page, styled as drawn. Its link is "Open roles"
+ * (client feedback round; was the inert "Find jobs at ESR"), to the Open roles page.
+ */
 const PEOPLE: PeopleBlock = {
   type: "people",
   heading: { label: "Our people", href: "/about/our-people" },
@@ -541,7 +544,7 @@ const PEOPLE: PeopleBlock = {
     { value: "1900+", label: "people across APAC" },
     { value: "11", label: "markets" },
   ],
-  link: { label: "Find jobs at ESR", href: null },
+  link: { label: "Open roles", href: "/about/our-people/open-roles" },
 };
 const ABOUT_STRIP_LINKS: NavLinkItem[] = [{ label: "Corporate governance", href: "/about/corporate-governance" }];
 

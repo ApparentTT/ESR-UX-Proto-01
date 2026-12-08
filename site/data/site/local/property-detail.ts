@@ -291,6 +291,8 @@ export const JP_PROPERTY_DETAIL = {
     title: "Enquire about this property",
     body: "Talk to the ESR Japan leasing team about this facility.",
     contacts: CONTACTS,
+    /** ?contacts=team: no individuals, one team contact (placeholders) */
+    team: { title: "Contact our leasing team", phone: "+81 X XXXX XXXX", email: "jpn_lease@esr.com", enquire: "Enquire" },
     // Forms Journey 05 (2261:1101): opt-in copy, on-submit state and the topics the opt-in adds
     optIn: OPT_IN_COPY,
     prefs: [

@@ -339,7 +339,8 @@ const PEOPLE: PeopleBlock = {
   heading: { label: "Our people", href: "/jp/our-people" },
   text: PEOPLE_TEXT,
   stats: [PEOPLE_COUNT, { value: "XX", label: "Offices" }],
-  link: { label: "Find jobs at ESR", href: null },
+  // "Open roles" (client feedback round; was the inert "Find jobs at ESR")
+  link: { label: "Open roles", href: "/jp/our-people/open-roles" },
 };
 const PEOPLE_MOBILE: PeopleBlock = { ...PEOPLE, stats: [PEOPLE_COUNT, { value: "XX", label: "markets" }] };
 
@@ -445,6 +446,7 @@ export const LOCAL_FOOTER: Record<"portfolio" | "investors" | "sustainability" |
       { label: "Resources", href: null },
       { label: "Corporate governance", href: null },
       { label: "Our people", href: "/jp/our-people" },
+      { label: "Open roles", href: "/jp/our-people/open-roles" },
     ],
   },
 };

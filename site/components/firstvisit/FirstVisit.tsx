@@ -64,7 +64,7 @@ export function FirstVisit() {
   const chosenCount = activeGroupCount(chosen);
 
   // Desktop preview of the newest properties with the map, as in the wireframe.
-  const preview = useMemo(() => sortProperties(PROPERTIES, "newest").slice(0, 6), []);
+  const preview = useMemo(() => sortProperties(PROPERTIES).slice(0, 6), []);
   const [hovered, setHovered] = useState<string | null>(null);
   const previewRefs = useRef(new Map<string, HTMLElement>());
   const previewPane = useRef<HTMLDivElement>(null);

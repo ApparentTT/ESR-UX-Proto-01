@@ -150,6 +150,14 @@ export const ESTATE = {
     eyebrow: "LEASING CONTACTS",
     title: "Talk to our leasing team",
     people: [1, 2].map(() => ({ name: "Firstname Lastname", role: "Leasing Manager, VIC", phone: "+61 X XXXX XXXX", email: "name@esr.com" })),
+    /** ?contacts=team: no individuals, one team contact (placeholders) */
+    team: {
+      title: "Contact our leasing team",
+      body: "Ask about space, timing or a site visit.",
+      phone: "+61 X XXXX XXXX",
+      email: "leasing@esr.com",
+      enquire: "Enquire",
+    },
   },
   /** Mobile sticky bar (2011:22045) */
   sticky: { space: "View space", enquire: "Enquire" },

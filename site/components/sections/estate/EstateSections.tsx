@@ -1,8 +1,10 @@
 import { Container } from "@/components/layout/Container";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { ImagePlaceholder } from "@/components/ui/ImagePlaceholder";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { HIT } from "@/components/ui/type";
+import type { ContactsVariant } from "@/config/prototype";
 import { EYEBROW, H2 } from "./styles";
 
 /**
@@ -239,20 +241,56 @@ export function EstateResources({
   );
 }
 
-/** "Leasing contacts" (2013:21693): two outlined cards (radius 8) with a grey avatar, name, role, phone · email */
-export function EstateContacts({
-  copy,
-}: {
-  copy: { eyebrow: string; title: string; people: { name: string; role: string; phone: string; email: string }[] };
-}) {
+type EstateContactsCopy = {
+  eyebrow: string;
+  title: string;
+  people: { name: string; role: string; phone: string; email: string }[];
+  team: { title: string; body: string; phone: string; email: string; enquire: string };
+};
+
+/**
+ * "Leasing contacts" (2013:21693): two outlined cards (radius 8) with a grey avatar, name, role, phone · email.
+ * Prototype variants (?contacts=): "nophoto" drops the avatars and tightens the cards; "team" shows no individuals,
+ * one block with the team phone and email and an Enquire button to the enquiry form (`enquiryId`).
+ */
+export function EstateContacts({ copy, variant = "people", enquiryId }: { copy: EstateContactsCopy; variant?: ContactsVariant; enquiryId: string }) {
+  if (variant === "team") {
+    const t = copy.team;
+    return (
+      <section aria-labelledby="estate-contacts" className="bg-white py-14 lg:py-[72px]">
+        <Container>
+          <Head id="estate-contacts" eyebrow={copy.eyebrow} title={t.title} />
+          <div className="mt-6 flex flex-col gap-5 rounded-control border border-line bg-white p-5 md:flex-row md:items-center md:justify-between lg:mt-8 lg:px-6">
+            <div className="flex min-w-0 flex-col gap-2">
+              <p className="text-[15px] leading-[1.5] text-muted lg:text-[16px]">{t.body}</p>
+              <p className="flex flex-col gap-1.5 text-[14px] text-ink md:flex-row md:gap-6">
+                <span className="inline-flex items-center gap-2">
+                  <Icon name="call" size={18} className="text-muted" />
+                  {t.phone}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Icon name="mail" size={18} className="text-muted" />
+                  {t.email}
+                </span>
+              </p>
+            </div>
+            <Button variant="dark" href={`#${enquiryId}`} className="w-full md:w-auto">
+              {t.enquire}
+            </Button>
+          </div>
+        </Container>
+      </section>
+    );
+  }
+  const photo = variant === "people";
   return (
     <section aria-labelledby="estate-contacts" className="bg-white py-14 lg:py-[72px]">
       <Container>
         <Head id="estate-contacts" eyebrow={copy.eyebrow} title={copy.title} />
         <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:mt-8 lg:gap-6">
           {copy.people.map((p, i) => (
-            <li key={i} className="flex items-center gap-4 rounded-control border border-line bg-white p-5 lg:px-6">
-              <span aria-hidden="true" className="size-14 shrink-0 rounded-full bg-line lg:size-16" />
+            <li key={i} className={`flex items-center gap-4 rounded-control border border-line bg-white ${photo ? "p-5 lg:px-6" : "px-5 py-4"}`}>
+              {photo && <span aria-hidden="true" className="size-14 shrink-0 rounded-full bg-line lg:size-16" />}
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-[15px] font-medium text-ink lg:text-[16px]">{p.name}</span>
                 <span className="text-[13px] text-muted">{p.role}</span>
