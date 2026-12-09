@@ -13,7 +13,7 @@ import type { Leader } from "@/data/site/leaders";
  * 1920:21905; drawer 1916:22725, mobile sheet 1920:22671).
  * Card: a 340px-tall photo (r8), SemiBold 20 name, Medium 15 muted role, an optional Regular 15 short bio clamped to
  * three lines, then "Read full bio →". Mobile: a horizontal card, 96 x 116 photo beside the text.
- * "Read full bio" opens a modal drawer on the right (432 wide, over a grey scrim) with the photo, Bold 28 name, Medium
+ * "Read full bio" opens a modal drawer on the right (3/4 of the window from 768, over a blurred grey scrim) with the photo, Bold 28 name, Medium
  * 17 role, a rule, the full bio and an inert "LinkedIn profile"; below 768 it fills the screen. Escape, Close and a
  * click on the scrim close it and focus returns to the card's link.
  *
@@ -192,7 +192,7 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
         if (e.target === e.currentTarget) onClose();
       }}
       className={[
-        "group fixed inset-0 m-0 ml-auto h-(--full-h) max-h-none w-full max-w-none bg-white p-0 text-ink md:w-[432px] min-[1441px]:w-[calc(var(--full-w)*0.75)]!",
+        "group fixed inset-0 m-0 ml-auto h-(--full-h) max-h-none w-full max-w-none bg-white p-0 text-ink md:w-[calc(var(--full-w)*0.75)]",
         // Slide: off to the right until open; in over 560ms ease-out-quint, out over 320ms ease-in
         "translate-x-full transition-transform duration-[560ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=open]:translate-x-0 shadow-[4px_0_0_0_#fff]",
         "data-[state=closing]:duration-[320ms] data-[state=closing]:ease-[cubic-bezier(0.55,0,0.75,0.2)]",
@@ -202,24 +202,24 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
       ].join(" ")}
     >
       {shown && (
-        <div className="flex min-h-full flex-col opacity-0 transition-opacity duration-300 ease-out group-data-[state=open]:opacity-100 group-data-[state=open]:delay-150 motion-reduce:transition-none px-6 pb-10 pt-4 md:px-12 md:pt-8 min-[1441px]:px-16! min-[1441px]:pb-14! min-[1441px]:pt-10!">
+        <div className="flex min-h-full flex-col opacity-0 transition-opacity duration-300 ease-out group-data-[state=open]:opacity-100 group-data-[state=open]:delay-150 motion-reduce:transition-none px-6 pb-10 pt-4 md:px-12 md:pt-8 lg:px-16! lg:pb-14! lg:pt-10!">
           <div className="flex justify-end">
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="inline-flex size-10 min-[1441px]:size-11! items-center justify-center rounded-control border border-line bg-white text-ink hover:bg-surface"
+              className="inline-flex size-10 lg:size-11! items-center justify-center rounded-control border border-line bg-white text-ink hover:bg-surface"
             >
               <Icon name="close" size={22} />
             </button>
           </div>
-          <div className="mt-6 flex flex-col gap-4 md:mt-5 md:flex-row md:items-center md:gap-6 min-[1441px]:mt-8! min-[1441px]:gap-8!">
-            <div aria-hidden="true" className="h-[140px] w-[120px] min-[1441px]:h-[210px]! min-[1441px]:w-[180px]! shrink-0 rounded-control bg-line" />
-            <div className="flex flex-col gap-1 min-[1441px]:gap-2!">
-              <h2 id="leader-bio-name" className="text-[28px] font-bold leading-[1.2] text-ink min-[1441px]:text-[36px]!">
+          <div className="mt-6 flex flex-col gap-4 md:mt-5 md:flex-row md:items-center md:gap-6 lg:mt-8! lg:gap-8!">
+            <div aria-hidden="true" className="h-[140px] w-[120px] lg:h-[210px]! lg:w-[180px]! shrink-0 rounded-control bg-line" />
+            <div className="flex flex-col gap-1 lg:gap-2!">
+              <h2 id="leader-bio-name" className="text-[28px] font-bold leading-[1.2] text-ink lg:text-[36px]!">
                 {shown.name}
               </h2>
-              <p className="text-[17px] font-medium leading-[1.45] text-muted min-[1441px]:text-[20px]!">
+              <p className="text-[17px] font-medium leading-[1.45] text-muted lg:text-[20px]!">
                 {titleLines(shown).map((line, i) => (
                   <span key={i} className="block">
                     {line}
@@ -228,9 +228,9 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
               </p>
             </div>
           </div>
-          <hr className="my-6 border-line min-[1441px]:my-8!" />
-          <p className="text-[16px] leading-[1.6] text-ink min-[1441px]:max-w-[760px]! min-[1441px]:text-[18px]!">{shown.bio}</p>
-          <div className="pt-6 min-[1441px]:pt-8! min-[1441px]:[&_a]:text-[16px]!">
+          <hr className="my-6 border-line lg:my-8!" />
+          <p className="text-[16px] leading-[1.6] text-ink md:max-w-[680px] lg:max-w-[760px]! lg:text-[18px]!">{shown.bio}</p>
+          <div className="pt-6 lg:pt-8! lg:[&_a]:text-[16px]!">
             <TextLink href={null} variant="external" size={14} iconBefore>
               LinkedIn profile<span className="sr-only">: {shown.name}</span>
             </TextLink>
