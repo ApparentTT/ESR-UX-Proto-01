@@ -144,15 +144,40 @@ function LeaderCard({
   );
 }
 
+/** Drawer motion: slides in from the right with a long ease-out, leaves faster with an ease-in (ms) */
+const DRAWER_OUT_MS = 320;
+
 function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // The leader stays rendered while the drawer slides out, so the content doesn't vanish mid-animation
+  const [shown, setShown] = useState<Leader | null>(leader);
+  if (leader && leader !== shown) setShown(leader);
   useScrollLock(Boolean(leader));
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (leader && !d.open) d.showModal();
-    if (!leader && d.open) d.close();
+    if (leader) {
+      if (!d.open) d.showModal();
+      // Two frames so the closed styles paint first and the slide-in transition runs
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => (d.dataset.state = "open"));
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+    if (!d.open) return;
+    d.dataset.state = "closing";
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = window.setTimeout(() => {
+      d.close();
+      delete d.dataset.state;
+      setShown(null);
+    }, reduce ? 0 : DRAWER_OUT_MS);
+    return () => window.clearTimeout(t);
   }, [leader]);
 
   return (
@@ -166,10 +191,18 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-0 ml-auto h-(--full-h) max-h-none w-full max-w-none bg-white p-0 text-ink backdrop:bg-[#6b7280]/75 md:w-[432px] min-[1441px]:w-[calc(var(--full-w)*0.75)]!"
+      className={[
+        "group fixed inset-0 m-0 ml-auto h-(--full-h) max-h-none w-full max-w-none bg-white p-0 text-ink md:w-[432px] min-[1441px]:w-[calc(var(--full-w)*0.75)]!",
+        // Slide: off to the right until open; in over 560ms ease-out-quint, out over 320ms ease-in
+        "translate-x-full transition-transform duration-[560ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=open]:translate-x-0 shadow-[4px_0_0_0_#fff]",
+        "data-[state=closing]:duration-[320ms] data-[state=closing]:ease-[cubic-bezier(0.55,0,0.75,0.2)]",
+        // Scrim: grey with a blur on the page behind, fading with the drawer
+        "backdrop:bg-[#111827]/45 backdrop:backdrop-blur-[6px] backdrop:opacity-0 backdrop:transition-opacity backdrop:duration-[400ms] backdrop:ease-out data-[state=open]:backdrop:opacity-100 data-[state=closing]:backdrop:duration-[320ms]",
+        "motion-reduce:transition-none motion-reduce:backdrop:transition-none",
+      ].join(" ")}
     >
-      {leader && (
-        <div className="flex min-h-full flex-col px-6 pb-10 pt-4 md:px-12 md:pt-8 min-[1441px]:px-16! min-[1441px]:pb-14! min-[1441px]:pt-10!">
+      {shown && (
+        <div className="flex min-h-full flex-col opacity-0 transition-opacity duration-300 ease-out group-data-[state=open]:opacity-100 group-data-[state=open]:delay-150 motion-reduce:transition-none px-6 pb-10 pt-4 md:px-12 md:pt-8 min-[1441px]:px-16! min-[1441px]:pb-14! min-[1441px]:pt-10!">
           <div className="flex justify-end">
             <button
               type="button"
@@ -184,10 +217,10 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
             <div aria-hidden="true" className="h-[140px] w-[120px] min-[1441px]:h-[210px]! min-[1441px]:w-[180px]! shrink-0 rounded-control bg-line" />
             <div className="flex flex-col gap-1 min-[1441px]:gap-2!">
               <h2 id="leader-bio-name" className="text-[28px] font-bold leading-[1.2] text-ink min-[1441px]:text-[36px]!">
-                {leader.name}
+                {shown.name}
               </h2>
               <p className="text-[17px] font-medium leading-[1.45] text-muted min-[1441px]:text-[20px]!">
-                {titleLines(leader).map((line, i) => (
+                {titleLines(shown).map((line, i) => (
                   <span key={i} className="block">
                     {line}
                   </span>
@@ -196,10 +229,10 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
             </div>
           </div>
           <hr className="my-6 border-line min-[1441px]:my-8!" />
-          <p className="text-[16px] leading-[1.6] text-ink min-[1441px]:max-w-[760px]! min-[1441px]:text-[18px]!">{leader.bio}</p>
+          <p className="text-[16px] leading-[1.6] text-ink min-[1441px]:max-w-[760px]! min-[1441px]:text-[18px]!">{shown.bio}</p>
           <div className="pt-6 min-[1441px]:pt-8! min-[1441px]:[&_a]:text-[16px]!">
             <TextLink href={null} variant="external" size={14} iconBefore>
-              LinkedIn profile<span className="sr-only">: {leader.name}</span>
+              LinkedIn profile<span className="sr-only">: {shown.name}</span>
             </TextLink>
           </div>
         </div>
