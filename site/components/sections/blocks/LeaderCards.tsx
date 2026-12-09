@@ -166,27 +166,27 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-0 ml-auto h-(--full-h) max-h-none w-full max-w-none bg-white p-0 text-ink backdrop:bg-[#6b7280]/75 md:w-[432px]"
+      className="fixed inset-0 m-0 ml-auto h-(--full-h) max-h-none w-full max-w-none bg-white p-0 text-ink backdrop:bg-[#6b7280]/75 md:w-[432px] min-[1441px]:w-[calc(var(--full-w)*0.75)]!"
     >
       {leader && (
-        <div className="flex min-h-full flex-col px-6 pb-10 pt-4 md:px-12 md:pt-8">
+        <div className="flex min-h-full flex-col px-6 pb-10 pt-4 md:px-12 md:pt-8 min-[1441px]:px-16! min-[1441px]:pb-14! min-[1441px]:pt-10!">
           <div className="flex justify-end">
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="inline-flex size-10 items-center justify-center rounded-control border border-line bg-white text-ink hover:bg-surface"
+              className="inline-flex size-10 min-[1441px]:size-11! items-center justify-center rounded-control border border-line bg-white text-ink hover:bg-surface"
             >
               <Icon name="close" size={22} />
             </button>
           </div>
-          <div className="mt-6 flex flex-col gap-4 md:mt-5 md:flex-row md:items-center md:gap-6">
-            <div aria-hidden="true" className="h-[140px] w-[120px] shrink-0 rounded-control bg-line" />
-            <div className="flex flex-col gap-1">
-              <h2 id="leader-bio-name" className="text-[28px] font-bold leading-[1.2] text-ink">
+          <div className="mt-6 flex flex-col gap-4 md:mt-5 md:flex-row md:items-center md:gap-6 min-[1441px]:mt-8! min-[1441px]:gap-8!">
+            <div aria-hidden="true" className="h-[140px] w-[120px] min-[1441px]:h-[210px]! min-[1441px]:w-[180px]! shrink-0 rounded-control bg-line" />
+            <div className="flex flex-col gap-1 min-[1441px]:gap-2!">
+              <h2 id="leader-bio-name" className="text-[28px] font-bold leading-[1.2] text-ink min-[1441px]:text-[36px]!">
                 {leader.name}
               </h2>
-              <p className="text-[17px] font-medium leading-[1.45] text-muted">
+              <p className="text-[17px] font-medium leading-[1.45] text-muted min-[1441px]:text-[20px]!">
                 {titleLines(leader).map((line, i) => (
                   <span key={i} className="block">
                     {line}
@@ -195,9 +195,9 @@ function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => 
               </p>
             </div>
           </div>
-          <hr className="my-6 border-line" />
-          <p className="text-[16px] leading-[1.6] text-ink">{leader.bio}</p>
-          <div className="pt-6">
+          <hr className="my-6 border-line min-[1441px]:my-8!" />
+          <p className="text-[16px] leading-[1.6] text-ink min-[1441px]:max-w-[760px]! min-[1441px]:text-[18px]!">{leader.bio}</p>
+          <div className="pt-6 min-[1441px]:pt-8! min-[1441px]:[&_a]:text-[16px]!">
             <TextLink href={null} variant="external" size={14} iconBefore>
               LinkedIn profile<span className="sr-only">: {leader.name}</span>
             </TextLink>
