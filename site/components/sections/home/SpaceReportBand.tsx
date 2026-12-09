@@ -11,7 +11,7 @@ export type SpaceReportBandProps = {
 };
 
 /**
- * "Space Report — Band" (R2_Group_homepage 2188:34411, mobile 2188:35098): a surface strip above the footer,
+ * "Space Report — Band" (R2_Group_homepage 2188:34411, mobile 2188:35098): a mid-grey strip (#B8B8B8, darker than the form above it) above the footer,
  * Medium 18 "Stay up to date on vacancies" at the left and the Bold 13 underlined "Download our space report"
  * with open_in_new at the right (78 high at 1440). 390: the link 18 under the title (121 high).
  */
@@ -20,7 +20,7 @@ export function SpaceReportBand({ title, link }: SpaceReportBandProps) {
   return (
     <Section
       aria-labelledby={id}
-      bg="surface"
+      className="!bg-[#B8B8B8]"
       containerClassName="flex flex-col items-start gap-4 py-7 md:flex-row md:items-center md:justify-between md:gap-8 md:py-[26px]"
     >
       <h2 id={id} className="text-[18px] font-medium leading-6 text-ink">
