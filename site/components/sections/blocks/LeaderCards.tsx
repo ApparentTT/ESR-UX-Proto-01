@@ -17,7 +17,8 @@ import type { Leader } from "@/data/site/leaders";
  * (left for cards in the left half, right for the right half), on that card's row. Every block is the same size. While
  * one is open, the rest of that group drop to compact cards (shorter photos) and fill the other cells row by row, so the
  * block and its neighbours fit in one screen. Stepping with prev / next keeps the block where it is until the person
- * sits on the other side or on another row. Photos and text glide between positions (FLIP, 700ms ease-in-out).
+ * sits on the other side or on another row. Text glides between positions (FLIP, 700ms ease-in-out); photos fade in
+ * where they land rather than moving. The open block: a 16:9 photo, then the name, role, bio, LinkedIn and prev / next.
  * From 1024 the Independent Chair and the Co-founders share one 3-column grid while open: Brett opens over columns
  * 1-2 with the Co-founders stacked in column 3; a Co-founder opens over columns 2-3.
  * Below 1024 the block is full width on two columns, and on one column the card simply grows in place.
@@ -42,6 +43,9 @@ const LG = "(min-width: 1024px)";
 /** Glide timing: long and symmetrical so the reflow reads as deliberate */
 const MOVE_MS = 700;
 const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+/** Photo and content fades: a soft ease-out */
+const FADE_MS = 520;
+const SOFT = "cubic-bezier(0.33, 1, 0.68, 1)";
 
 /** The open card as a 2 x 2 block at column `start` on its own row (and the next); the rest fill the free cells in order */
 function place(n: number, cols: number, open: number, start: number): Pos[] {
@@ -84,7 +88,7 @@ export function LeaderCards({
   const [isLg, setIsLg] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const lists = useRef(new Map<number, HTMLUListElement>());
-  const snapshot = useRef<{ rects: Map<string, DOMRect>; to: string | null } | null>(null);
+  const snapshot = useRef<{ rects: Map<string, DOMRect>; to: string | null; block: DOMRect | null } | null>(null);
   const focusAfter = useRef<{ key: string; target: "card" | "panel" } | null>(null);
 
   useEffect(() => {
@@ -110,7 +114,7 @@ export function LeaderCards({
       root.current?.querySelectorAll<HTMLElement>("[data-flip-key]").forEach((el) => rects.set(el.dataset.flipKey!, el.getBoundingClientRect()));
       const from = open ? `${open.g}-${open.i}` : null;
       const to = next ? `${next.g}-${next.i}` : null;
-      snapshot.current = { rects, to };
+      snapshot.current = { rects, to, block: from ? (rects.get(`li:${from}`) ?? null) : null };
       if (next) {
         setCols(measureCols(next.g));
         focusAfter.current = { key: to!, target: "panel" };
@@ -132,18 +136,44 @@ export function LeaderCards({
     return () => ro.disconnect();
   }, [open]);
 
-  // FLIP: photos glide and resize from where they were, text and headings glide; the open block is revealed with a clip
+  // Motion: text and headings glide to their new cells (FLIP); photos never move or stretch, they fade in where they
+  // land. A fresh block unfolds from its card with a clip; stepping to the next person keeps the block still (or slides
+  // it, same size, to its new row / side) and fades the new content in.
   useLayoutEffect(() => {
     const snap = snapshot.current;
     snapshot.current = null;
     const scope = root.current;
+    const f = focusAfter.current;
+    focusAfter.current = null;
+    if (f && scope) {
+      const li = scope.querySelector<HTMLElement>(`[data-flip-key="li:${f.key}"]`);
+      if (f.target === "panel" && li) {
+        li.querySelector<HTMLElement>("[data-bio-heading]")?.focus({ preventScroll: true });
+        // Measured before any animation starts (a running transform would skew the rect)
+        const r = li.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight) li.scrollIntoView({ block: "start", behavior: "smooth" });
+      } else li?.querySelector<HTMLElement>("[data-bio-trigger]")?.focus({ preventScroll: true });
+    }
     if (snap && scope && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const fade = (el: HTMLElement, delay: number, rise = 0) =>
+        el.animate([{ opacity: 0, transform: `translateY(${rise}px)` }, { opacity: 1, transform: "none" }], {
+          duration: FADE_MS,
+          delay,
+          easing: SOFT,
+          fill: "backwards",
+        });
       scope.querySelectorAll<HTMLElement>("[data-flip-key]").forEach((el) => {
         const key = el.dataset.flipKey!;
         const first = snap.rects.get(key);
         const last = el.getBoundingClientRect();
         if (key.startsWith("li:")) {
-          if (key === `li:${snap.to}` && first) {
+          if (key !== `li:${snap.to}`) return;
+          if (snap.block) {
+            const dx = snap.block.left - last.left;
+            const dy = snap.block.top - last.top;
+            if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)
+              el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: MOVE_MS, easing: EASE });
+          } else if (first) {
             const t = Math.max(0, first.top - last.top);
             const l = Math.max(0, first.left - last.left);
             const r = Math.max(0, last.right - first.right);
@@ -153,41 +183,24 @@ export function LeaderCards({
               { duration: MOVE_MS, easing: EASE },
             );
           }
+          const content = el.querySelector<HTMLElement>("[data-bio-content]");
+          if (content) fade(content, snap.block ? 120 : MOVE_MS * 0.4, 8);
+          return;
+        }
+        if (key.endsWith(":photo")) {
+          const same = first && Math.abs(first.left - last.left) < 0.5 && Math.abs(first.top - last.top) < 0.5 && Math.abs(first.width - last.width) < 0.5 && Math.abs(first.height - last.height) < 0.5;
+          if (!same) fade(el, 100);
           return;
         }
         if (!first) {
-          el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], {
-            duration: 450,
-            delay: MOVE_MS * 0.45,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            fill: "backwards",
-          });
+          fade(el, MOVE_MS * 0.4, 8);
           return;
         }
         const dx = first.left - last.left;
         const dy = first.top - last.top;
-        const photo = key.endsWith(":photo");
-        const sx = photo && last.width ? first.width / last.width : 1;
-        const sy = photo && last.height ? first.height / last.height : 1;
-        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.005 && Math.abs(sy - 1) < 0.005) return;
-        el.animate(
-          [
-            { transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-            { transformOrigin: "0 0", transform: "none" },
-          ],
-          { duration: MOVE_MS, easing: EASE },
-        );
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: MOVE_MS, easing: EASE });
       });
-    }
-    const f = focusAfter.current;
-    focusAfter.current = null;
-    if (f && scope) {
-      const li = scope.querySelector<HTMLElement>(`[data-flip-key="li:${f.key}"]`);
-      if (f.target === "panel" && li) {
-        li.querySelector<HTMLElement>("[data-bio-heading]")?.focus({ preventScroll: true });
-        const r = li.getBoundingClientRect();
-        if (r.top < 80 || r.bottom > window.innerHeight) li.scrollIntoView({ block: "start", behavior: "smooth" });
-      } else li?.querySelector<HTMLElement>("[data-bio-trigger]")?.focus({ preventScroll: true });
     }
   }, [open, cols, merged]);
 
@@ -347,7 +360,7 @@ function LeaderCard({
       <li
         data-flip-key={`li:${flipKey}`}
         style={style}
-        className="relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface lg:min-h-[640px]"
+        className="relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface lg:min-h-[700px]"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.stopPropagation();
@@ -355,10 +368,10 @@ function LeaderCard({
           }
         }}
       >
-        {/* From 1024 the content is laid over the block, so the block's size comes from the grid, never from the bio */}
-        <section aria-labelledby={headingId} className="flex flex-1 flex-col lg:absolute lg:inset-0 lg:flex-row">
-          <div data-flip-key={`${flipKey}:photo`} aria-hidden="true" className="h-[260px] shrink-0 bg-line md:h-[320px] lg:h-auto lg:w-[45%]" />
-          <div data-bio-content className="relative flex min-h-0 flex-1 flex-col gap-4 p-6 md:p-8 lg:px-8 lg:py-8">
+        {/* Photo first (16:9 like the compact cards beside it, capped so the block fits a screen), then the text */}
+        <section aria-labelledby={headingId} className="flex flex-1 flex-col">
+          <div data-flip-key={`${flipKey}:photo`} aria-hidden="true" className="aspect-video max-h-[300px] w-full shrink-0 bg-line" />
+          <div data-bio-content className="relative flex flex-1 flex-col gap-4 p-6 md:p-8 lg:px-8 lg:pb-7 lg:pt-7">
             <button
               type="button"
               onClick={onClose}
@@ -390,7 +403,7 @@ function LeaderCard({
                 ))}
               </p>
             </div>
-            <p className="min-h-0 overflow-y-auto text-[15px] leading-[1.65] text-ink md:text-[16px]">{l.bio}</p>
+            <p className="text-[15px] leading-[1.65] text-ink md:text-[16px]">{l.bio}</p>
             <div className="mt-auto flex items-center justify-between gap-4 pt-2">
               <TextLink href={null} variant="external" size={14} iconBefore>
                 LinkedIn profile<span className="sr-only">: {l.name}</span>
@@ -418,7 +431,7 @@ function LeaderCard({
   }
 
   const photo = compact
-    ? "h-[116px] w-24 md:h-[300px] md:w-full lg:h-auto lg:min-h-[150px] lg:flex-1"
+    ? "h-[116px] w-24 md:h-[300px] md:w-full lg:aspect-video lg:h-auto lg:flex-1"
     : "h-[116px] w-24 md:h-[300px] md:w-full lg:h-[340px]";
   return (
     <li data-flip-key={`li:${flipKey}`} style={style} className={label ? "flex flex-col" : "flex gap-4 md:flex-col md:gap-0"}>
