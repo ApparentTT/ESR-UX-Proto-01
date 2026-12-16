@@ -9,13 +9,19 @@ import type { Leader } from "@/data/site/leaders";
 
 /**
  * Leader cards that expand in the grid (Our leadership "Leaders" 1918:187, Japan 1918:397; card 1915:21713, mobile card
- * 1920:21905; expanded card: "Bio: expand in the grid" frames on the wireframe).
+ * 1920:21905; expanded card: "Leader bio · expands in the grid" frames on the wireframe).
  * Card: a 340px-tall photo (r8), SemiBold 20 name, Medium 15 muted role, an optional Regular 15 short bio clamped to
  * three lines, then "Read full bio →". Mobile: a horizontal card, 96 x 116 photo beside the text.
- * "Read full bio" grows that card in place to 2 columns x 2 rows of its grid (on a grid of 2+ columns; it opens toward
- * the side with room) and the other cards reflow around it with a FLIP glide. The expanded card: photo, Bold name,
- * role, the full bio, "LinkedIn profile", prev / next through the group and a collapse button. One open at a time;
- * Escape or collapse closes it and focus returns to the card's link. On one column it simply grows in place.
+ *
+ * "Read full bio" turns the card into a 2-column x 2-row block, always against the left or the right edge of its grid
+ * (left for cards in the left half, right for the right half), on that card's row. Every block is the same size. While
+ * one is open, the rest of that group drop to compact cards (shorter photos) and fill the other cells row by row, so the
+ * block and its neighbours fit in one screen. Stepping with prev / next keeps the block where it is until the person
+ * sits on the other side or on another row. Photos and text glide between positions (FLIP, 700ms ease-in-out).
+ * From 1024 the Independent Chair and the Co-founders share one 3-column grid while open: Brett opens over columns
+ * 1-2 with the Co-founders stacked in column 3; a Co-founder opens over columns 2-3.
+ * Below 1024 the block is full width on two columns, and on one column the card simply grows in place.
+ * Escape or collapse closes it and focus returns to the card's link.
  *
  * Groups: Bold 24 titles over each group. `sharedRow` lays the first N groups side by side on one 3-column row (the
  * Independent Chair beside the Co-founders); the rest run four across. Untitled groups render without a heading.
@@ -29,6 +35,37 @@ export type LeaderCardGroup = {
   cardLabels?: string[];
 };
 
+type Open = { g: number; i: number };
+type Pos = { col: number; row: number };
+
+const LG = "(min-width: 1024px)";
+/** Glide timing: long and symmetrical so the reflow reads as deliberate */
+const MOVE_MS = 700;
+const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
+
+/** The open card as a 2 x 2 block at column `start` on its own row (and the next); the rest fill the free cells in order */
+function place(n: number, cols: number, open: number, start: number): Pos[] {
+  const r = Math.floor(open / cols);
+  const taken = (row: number, col: number) => row >= r && row <= r + 1 && col >= start && col <= start + 1;
+  const out: Pos[] = [];
+  let cell = 0;
+  for (let k = 0; k < n; k++) {
+    if (k === open) {
+      out.push({ col: start, row: r });
+      continue;
+    }
+    while (taken(Math.floor(cell / cols), cell % cols)) cell++;
+    out.push({ col: cell % cols, row: Math.floor(cell / cols) });
+    cell++;
+  }
+  return out;
+}
+
+const area = (p: Pos, block: boolean, rowOffset = 0): CSSProperties => ({
+  gridColumn: block ? `${p.col + 1} / span 2` : `${p.col + 1}`,
+  gridRow: block ? `${p.row + 1 + rowOffset} / span 2` : `${p.row + 1 + rowOffset}`,
+});
+
 export function LeaderCards({
   groups,
   sharedRow = 0,
@@ -41,14 +78,24 @@ export function LeaderCards({
   showSummary?: boolean;
   className?: string;
 }) {
-  /** The open card: its group and index */
-  const [open, setOpen] = useState<{ g: number; i: number } | null>(null);
+  const [open, setOpen] = useState<Open | null>(null);
   /** Columns of the open card's grid, measured (2 at md, 4 or 5 from lg, 1 on mobile) */
   const [cols, setCols] = useState(1);
-  const items = useRef(new Map<string, HTMLLIElement>());
+  const [isLg, setIsLg] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const lists = useRef(new Map<number, HTMLUListElement>());
-  const snapshot = useRef<{ rects: Map<string, DOMRect>; from: string | null; to: string | null } | null>(null);
+  const snapshot = useRef<{ rects: Map<string, DOMRect>; to: string | null } | null>(null);
   const focusAfter = useRef<{ key: string; target: "card" | "panel" } | null>(null);
+
+  useEffect(() => {
+    const m = window.matchMedia(LG);
+    const f = () => setIsLg(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+
+  const merged = Boolean(isLg && open && open.g < sharedRow);
 
   const measureCols = (g: number) => {
     const ul = lists.current.get(g);
@@ -56,14 +103,14 @@ export function LeaderCards({
     return getComputedStyle(ul).gridTemplateColumns.split(" ").filter(Boolean).length;
   };
 
-  /** Records every card's position, then switches the open card (the layout effect plays the glide) */
+  /** Records where everything is, then switches the open card (the layout effect plays the glide) */
   const go = useCallback(
-    (next: { g: number; i: number } | null) => {
+    (next: Open | null) => {
       const rects = new Map<string, DOMRect>();
-      items.current.forEach((el, k) => rects.set(k, el.getBoundingClientRect()));
+      root.current?.querySelectorAll<HTMLElement>("[data-flip-key]").forEach((el) => rects.set(el.dataset.flipKey!, el.getBoundingClientRect()));
       const from = open ? `${open.g}-${open.i}` : null;
       const to = next ? `${next.g}-${next.i}` : null;
-      snapshot.current = { rects, from, to };
+      snapshot.current = { rects, to };
       if (next) {
         setCols(measureCols(next.g));
         focusAfter.current = { key: to!, target: "panel" };
@@ -75,7 +122,7 @@ export function LeaderCards({
     [open],
   );
 
-  // Keep the span right when the window crosses a breakpoint
+  // Keep the placement right when the window crosses a breakpoint
   useEffect(() => {
     if (!open) return;
     const ul = lists.current.get(open.g);
@@ -85,59 +132,108 @@ export function LeaderCards({
     return () => ro.disconnect();
   }, [open]);
 
-  // FLIP: every card glides from where it was; the opening card is revealed from its old size with a clip
+  // FLIP: photos glide and resize from where they were, text and headings glide; the open block is revealed with a clip
   useLayoutEffect(() => {
     const snap = snapshot.current;
     snapshot.current = null;
-    if (snap) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
-      items.current.forEach((el, k) => {
-        const first = snap.rects.get(k);
-        if (!first || reduce) return;
+    const scope = root.current;
+    if (snap && scope && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      scope.querySelectorAll<HTMLElement>("[data-flip-key]").forEach((el) => {
+        const key = el.dataset.flipKey!;
+        const first = snap.rects.get(key);
         const last = el.getBoundingClientRect();
+        if (key.startsWith("li:")) {
+          if (key === `li:${snap.to}` && first) {
+            const t = Math.max(0, first.top - last.top);
+            const l = Math.max(0, first.left - last.left);
+            const r = Math.max(0, last.right - first.right);
+            const b = Math.max(0, last.bottom - first.bottom);
+            el.animate(
+              [{ clipPath: `inset(${t}px ${r}px ${b}px ${l}px round 12px)` }, { clipPath: "inset(0px 0px 0px 0px round 12px)" }],
+              { duration: MOVE_MS, easing: EASE },
+            );
+          }
+          return;
+        }
+        if (!first) {
+          el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], {
+            duration: 450,
+            delay: MOVE_MS * 0.45,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "backwards",
+          });
+          return;
+        }
         const dx = first.left - last.left;
         const dy = first.top - last.top;
-        if (k === snap.to) {
-          const r = Math.max(0, last.width - first.width);
-          const b = Math.max(0, last.height - first.height);
-          el.animate(
-            [
-              { transform: `translate(${dx}px, ${dy}px)`, clipPath: `inset(0 ${r}px ${b}px 0 round 12px)` },
-              { transform: "none", clipPath: "inset(0 0 0 0 round 12px)" },
-            ],
-            { duration: 560, easing: ease },
-          );
-          el.querySelector("[data-bio-content]")?.animate(
-            [
-              { opacity: 0, transform: "translateY(12px)" },
-              { opacity: 1, transform: "none" },
-            ],
-            { duration: 380, delay: 200, easing: ease, fill: "backwards" },
-          );
-        } else if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-          el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 520, easing: ease });
-        }
+        const photo = key.endsWith(":photo");
+        const sx = photo && last.width ? first.width / last.width : 1;
+        const sy = photo && last.height ? first.height / last.height : 1;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.005 && Math.abs(sy - 1) < 0.005) return;
+        el.animate(
+          [
+            { transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+            { transformOrigin: "0 0", transform: "none" },
+          ],
+          { duration: MOVE_MS, easing: EASE },
+        );
       });
     }
     const f = focusAfter.current;
     focusAfter.current = null;
-    if (f) {
-      const el = items.current.get(f.key);
-      if (f.target === "panel" && el) {
-        el.querySelector<HTMLElement>("[data-bio-heading]")?.focus({ preventScroll: true });
-        // Bring the open card into view if it isn't already
-        const r = el.getBoundingClientRect();
-        if (r.top < 80 || r.bottom > window.innerHeight) el.scrollIntoView({ block: "start", behavior: "smooth" });
-      } else el?.querySelector<HTMLElement>("[data-bio-trigger]")?.focus({ preventScroll: true });
+    if (f && scope) {
+      const li = scope.querySelector<HTMLElement>(`[data-flip-key="li:${f.key}"]`);
+      if (f.target === "panel" && li) {
+        li.querySelector<HTMLElement>("[data-bio-heading]")?.focus({ preventScroll: true });
+        const r = li.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight) li.scrollIntoView({ block: "start", behavior: "smooth" });
+      } else li?.querySelector<HTMLElement>("[data-bio-trigger]")?.focus({ preventScroll: true });
     }
-  }, [open, cols]);
+  }, [open, cols, merged]);
 
-  const shared = groups.slice(0, sharedRow);
-  const rest = groups.slice(sharedRow);
+  /** Prev / next runs through the shared row as one list, and through each other group on its own */
+  const step = (g: number, i: number, d: 1 | -1) => {
+    if (g < sharedRow) {
+      const flat = groups.slice(0, sharedRow).flatMap((gr, gi) => gr.leaders.map((_, li) => ({ g: gi, i: li })));
+      const at = flat.findIndex((x) => x.g === g && x.i === i);
+      go(flat[(at + d + flat.length) % flat.length]);
+    } else {
+      const n = groups[g].leaders.length;
+      go({ g, i: (i + d + n) % n });
+    }
+  };
+  const stepCount = (g: number) =>
+    g < sharedRow ? groups.slice(0, sharedRow).reduce((a, gr) => a + gr.leaders.length, 0) : groups[g].leaders.length;
+
+  const renderCard = (g: number, i: number, l: Leader, opts: { label?: string; style?: CSSProperties; compact?: boolean; eyebrow?: string }) => {
+    const key = `${g}-${i}`;
+    const expanded = open?.g === g && open?.i === i;
+    return (
+      <LeaderCard
+        key={key}
+        flipKey={key}
+        leader={l}
+        showSummary={showSummary}
+        label={opts.label}
+        expanded={expanded}
+        compact={Boolean(opts.compact)}
+        style={opts.style}
+        onOpen={() => go({ g, i })}
+        onClose={() => go(null)}
+        onStep={(d) => step(g, i, d)}
+        count={stepCount(g)}
+      />
+    );
+  };
 
   const list = (g: LeaderCardGroup, gi: number, className: string) => {
-    const isOpenHere = open?.g === gi;
+    const here = open?.g === gi && !merged;
+    let pos: Pos[] | null = null;
+    if (here && open && cols >= 2) {
+      const col = open.i % cols;
+      const start = cols === 2 ? 0 : col < cols / 2 ? 0 : cols - 2;
+      pos = place(g.leaders.length, cols, open.i, start);
+    }
     return (
       <ul
         role="list"
@@ -145,62 +241,71 @@ export function LeaderCards({
           if (el) lists.current.set(gi, el);
           else lists.current.delete(gi);
         }}
-        className={`grid ${isOpenHere && cols >= 2 ? "grid-flow-row-dense" : ""} ${className}`}
+        className={`grid ${className}`}
       >
-        {g.leaders.map((l, i) => {
-          const key = `${gi}-${i}`;
-          const expanded = isOpenHere && open?.i === i;
-          let style: CSSProperties | undefined;
-          if (expanded && cols >= 2) {
-            const col = i % cols;
-            const start = Math.min(col, cols - 2);
-            style = { gridColumn: `${start + 1} / span 2`, gridRow: `${Math.floor(i / cols) + 1} / span 2` };
-          }
-          return (
-            <LeaderCard
-              key={`${l.name}-${i}`}
-              ref={(el) => {
-                if (el) items.current.set(key, el);
-                else items.current.delete(key);
-              }}
-              leader={l}
-              showSummary={showSummary}
-              label={g.cardLabels?.[i]}
-              expanded={expanded}
-              style={style}
-              onOpen={() => go({ g: gi, i })}
-              onClose={() => go(null)}
-              onStep={(d) => go({ g: gi, i: (i + d + g.leaders.length) % g.leaders.length })}
-              count={g.leaders.length}
-            />
-          );
-        })}
+        {g.leaders.map((l, i) =>
+          renderCard(gi, i, l, {
+            label: g.cardLabels?.[i],
+            style: pos ? area(pos[i], open?.i === i) : undefined,
+            compact: here && isLg,
+          }),
+        )}
       </ul>
     );
   };
 
+  const shared = groups.slice(0, sharedRow);
+  const rest = groups.slice(sharedRow);
+  const heading = (title: string, key: number, style?: CSSProperties) => (
+    <h2 data-flip-key={`heading:${key}`} style={style} className="text-[20px] font-semibold leading-[1.3] text-ink lg:text-[22px]">
+      {title}
+    </h2>
+  );
+
+  // The shared row while one of its cards is open (from 1024): one 3-column grid with the headings on row 1
+  let sharedOpen: React.ReactNode = null;
+  if (merged && open) {
+    const flat = shared.flatMap((gr, gi) => gr.leaders.map((l, i) => ({ g: gi, i, l })));
+    const at = flat.findIndex((x) => x.g === open.g && x.i === open.i);
+    const start = open.g === 0 ? 0 : 1;
+    const pos = place(flat.length, 3, at, start);
+    sharedOpen = (
+      <div className="grid grid-cols-3 gap-x-6 gap-y-6">
+        {shared.map((gr, gi) =>
+          gr.title ? heading(gr.title, gi, { gridRow: 1, gridColumn: gi === open.g ? `${start + 1} / span 2` : start === 0 ? "3" : "1" }) : null,
+        )}
+        <ul role="list" className="contents">
+          {flat.map((x, k) => renderCard(x.g, x.i, x.l, { style: area(pos[k], k === at, 1), compact: true }))}
+        </ul>
+      </div>
+    );
+  }
+
   return (
     <Section className={`pb-12 md:pb-16 lg:pb-20 ${className || "pt-2"}`} containerClassName="flex flex-col gap-12 lg:gap-14">
-      {shared.length > 0 && (
-        <div className="flex flex-col gap-12 lg:grid lg:grid-cols-3 lg:gap-6">
-          {shared.map((g, gi) => (
-            <div key={g.title} className="flex flex-col gap-4 lg:gap-5" style={{ gridColumn: `span ${g.leaders.length}` }}>
-              {g.title && <h2 className="text-[20px] font-semibold leading-[1.3] text-ink lg:text-[22px]">{g.title}</h2>}
-              {list(g, gi, `gap-6 md:grid-cols-2 lg:gap-6 ${g.leaders.length > 1 ? "lg:grid-cols-2" : "lg:grid-cols-1"}`)}
+      <div ref={root} className="contents">
+        {shared.length > 0 &&
+          (sharedOpen ?? (
+            <div className="flex flex-col gap-12 lg:grid lg:grid-cols-3 lg:gap-6">
+              {shared.map((g, gi) => (
+                <div key={g.title} className="flex flex-col gap-4 lg:gap-5" style={{ gridColumn: `span ${g.leaders.length}` }}>
+                  {g.title && heading(g.title, gi)}
+                  {list(g, gi, `gap-6 md:grid-cols-2 lg:gap-6 ${g.leaders.length > 1 ? "lg:grid-cols-2" : "lg:grid-cols-1"}`)}
+                </div>
+              ))}
             </div>
           ))}
-        </div>
-      )}
-      {rest.map((g, ri) => (
-        <div key={g.title ?? ri} className="flex flex-col gap-4 lg:gap-5">
-          {g.title && <h2 className="text-[20px] font-semibold leading-[1.3] text-ink lg:text-[22px]">{g.title}</h2>}
-          {list(
-            g,
-            sharedRow + ri,
-            `gap-6 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:gap-x-6 lg:gap-y-12 ${g.columns === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`,
-          )}
-        </div>
-      ))}
+        {rest.map((g, ri) => (
+          <div key={g.title ?? ri} className="flex flex-col gap-4 lg:gap-5">
+            {g.title && heading(g.title, sharedRow + ri)}
+            {list(
+              g,
+              sharedRow + ri,
+              `gap-6 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:gap-x-6 lg:gap-y-12 ${g.columns === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`,
+            )}
+          </div>
+        ))}
+      </div>
     </Section>
   );
 }
@@ -210,22 +315,25 @@ function titleLines(l: Leader) {
 }
 
 function LeaderCard({
-  ref,
+  flipKey,
   leader: l,
   showSummary,
   label,
   expanded,
+  compact,
   style,
   onOpen,
   onClose,
   onStep,
   count,
 }: {
-  ref: (el: HTMLLIElement | null) => void;
+  flipKey: string;
   leader: Leader;
   showSummary: boolean;
   label?: string;
   expanded: boolean;
+  /** From 1024 while another card in the group is open: a shorter photo that stretches to fill its row */
+  compact: boolean;
   style?: CSSProperties;
   onOpen: () => void;
   onClose: () => void;
@@ -237,9 +345,9 @@ function LeaderCard({
   if (expanded) {
     return (
       <li
-        ref={ref}
+        data-flip-key={`li:${flipKey}`}
         style={style}
-        className="relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface"
+        className="relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface lg:min-h-[640px]"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.stopPropagation();
@@ -247,44 +355,46 @@ function LeaderCard({
           }
         }}
       >
-        <section aria-labelledby={headingId} className="flex flex-1 flex-col">
-          {label && (
-            <p className="flex items-center gap-1.5 px-6 pt-5 text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-muted-surface md:px-8">
-              <Icon name="location_on" size={16} />
-              {label}
-            </p>
-          )}
-          {/* The photo takes up whatever height the two grid rows leave, so the card never has a gap under the bio */}
-          <div className="relative flex h-[260px] flex-col md:h-auto md:min-h-[300px] md:flex-1">
-            <div aria-hidden="true" className="flex-1 bg-line" />
+        {/* From 1024 the content is laid over the block, so the block's size comes from the grid, never from the bio */}
+        <section aria-labelledby={headingId} className="flex flex-1 flex-col lg:absolute lg:inset-0 lg:flex-row">
+          <div data-flip-key={`${flipKey}:photo`} aria-hidden="true" className="h-[260px] shrink-0 bg-line md:h-[320px] lg:h-auto lg:w-[45%]" />
+          <div data-bio-content className="relative flex min-h-0 flex-1 flex-col gap-4 p-6 md:p-8 lg:px-8 lg:py-8">
             <button
               type="button"
               onClick={onClose}
               aria-label={`Collapse ${l.name}'s bio`}
-              className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white text-ink shadow-sm transition-transform hover:scale-105"
+              className="absolute right-4 top-4 inline-flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors hover:bg-surface lg:right-5 lg:top-5"
             >
-              <Icon name="close_fullscreen" size={22} />
+              <Icon name="close_fullscreen" size={20} />
             </button>
-          </div>
-          <div data-bio-content className="flex flex-col gap-5 p-6 md:p-8 lg:p-9">
-            <div className="flex items-start justify-between gap-6">
-              <div className="flex flex-col gap-1.5">
-                <h3
-                  id={headingId}
-                  data-bio-heading
-                  tabIndex={-1}
-                  className="text-[28px] font-bold leading-[1.15] text-ink outline-none md:text-[32px] lg:text-[36px]"
-                >
-                  {l.name}
-                </h3>
-                <p className="text-[16px] font-medium leading-[1.45] text-muted-surface lg:text-[18px]">
-                  {titleLines(l).map((line, i) => (
-                    <span key={i} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              </div>
+            {label && (
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-muted-surface">
+                <Icon name="location_on" size={16} />
+                {label}
+              </p>
+            )}
+            <div className="flex flex-col gap-1.5 pr-12">
+              <h3
+                id={headingId}
+                data-bio-heading
+                tabIndex={-1}
+                className="text-[26px] font-bold leading-[1.15] text-ink outline-none md:text-[30px] lg:text-[30px]"
+              >
+                {l.name}
+              </h3>
+              <p className="text-[15px] font-medium leading-[1.45] text-muted-surface md:text-[16px]">
+                {titleLines(l).map((line, i) => (
+                  <span key={i} className="block">
+                    {line}
+                  </span>
+                ))}
+              </p>
+            </div>
+            <p className="min-h-0 overflow-y-auto text-[15px] leading-[1.65] text-ink md:text-[16px]">{l.bio}</p>
+            <div className="mt-auto flex items-center justify-between gap-4 pt-2">
+              <TextLink href={null} variant="external" size={14} iconBefore>
+                LinkedIn profile<span className="sr-only">: {l.name}</span>
+              </TextLink>
               {count > 1 && (
                 <div className="flex shrink-0 gap-2">
                   {([-1, 1] as const).map((d) => (
@@ -301,29 +411,29 @@ function LeaderCard({
                 </div>
               )}
             </div>
-            <p className="max-w-[760px] text-[16px] leading-[1.65] text-ink lg:text-[17px]">{l.bio}</p>
-            <div className="pt-1">
-              <TextLink href={null} variant="external" size={14} iconBefore>
-                LinkedIn profile<span className="sr-only">: {l.name}</span>
-              </TextLink>
-            </div>
           </div>
         </section>
       </li>
     );
   }
 
+  const photo = compact
+    ? "h-[116px] w-24 md:h-[300px] md:w-full lg:h-auto lg:min-h-[150px] lg:flex-1"
+    : "h-[116px] w-24 md:h-[300px] md:w-full lg:h-[340px]";
   return (
-    <li ref={ref} style={style} className={label ? "flex flex-col" : "flex gap-4 md:flex-col md:gap-0"}>
+    <li data-flip-key={`li:${flipKey}`} style={style} className={label ? "flex flex-col" : "flex gap-4 md:flex-col md:gap-0"}>
       {label && (
-        <p className="mb-3 flex items-center gap-1.5 border-b border-line pb-2.5 text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-muted lg:mb-4">
+        <p
+          data-flip-key={`${flipKey}:label`}
+          className="mb-3 flex items-center gap-1.5 border-b border-line pb-2.5 text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-muted lg:mb-4"
+        >
           <Icon name="location_on" size={16} />
           {label}
         </p>
       )}
-      <div className={label ? "flex gap-4 md:flex-col md:gap-0" : "contents"}>
-        <div aria-hidden="true" className="h-[116px] w-24 shrink-0 rounded-control bg-line md:h-[300px] md:w-full lg:h-[340px]" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 md:pt-5">
+      <div className={label ? `flex gap-4 md:flex-col md:gap-0 ${compact ? "lg:flex-1" : ""}` : "contents"}>
+        <div data-flip-key={`${flipKey}:photo`} aria-hidden="true" className={`shrink-0 rounded-control bg-line ${photo}`} />
+        <div data-flip-key={`${flipKey}:text`} className={`flex min-w-0 flex-1 flex-col gap-1 md:pt-5 ${compact ? "lg:flex-none lg:pt-4" : ""}`}>
           <h3 className="text-[17px] font-semibold leading-[1.3] text-ink md:text-[20px]">{l.name}</h3>
           <p className="text-[14px] font-medium leading-[1.45] text-muted md:text-[15px]">
             {titleLines(l).map((line, i) => (
@@ -332,7 +442,7 @@ function LeaderCard({
               </span>
             ))}
           </p>
-          {showSummary && <p className="line-clamp-3 text-[14px] leading-[1.5] text-ink md:text-[15px]">{l.bio}</p>}
+          {showSummary && !compact && <p className="line-clamp-3 text-[14px] leading-[1.5] text-ink md:text-[15px]">{l.bio}</p>}
           <div className="pt-2 md:pt-3">
             <button
               type="button"
