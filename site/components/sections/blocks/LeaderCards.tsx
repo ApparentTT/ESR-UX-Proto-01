@@ -1,21 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Section } from "@/components/ui/Section";
 import { Icon } from "@/components/ui/Icon";
 import { TextLink } from "@/components/ui/TextLink";
 import { HIT } from "@/components/ui/type";
-import { useScrollLock } from "@/components/layout/nav/parts";
 import type { Leader } from "@/data/site/leaders";
 
 /**
- * Leader cards with a bio drawer (Our leadership "Leaders" 1918:187, Japan 1918:397; card 1915:21713, mobile card
- * 1920:21905; drawer 1916:22725, mobile sheet 1920:22671).
+ * Leader cards that expand in the grid (Our leadership "Leaders" 1918:187, Japan 1918:397; card 1915:21713, mobile card
+ * 1920:21905; expanded card: "Bio: expand in the grid" frames on the wireframe).
  * Card: a 340px-tall photo (r8), SemiBold 20 name, Medium 15 muted role, an optional Regular 15 short bio clamped to
  * three lines, then "Read full bio →". Mobile: a horizontal card, 96 x 116 photo beside the text.
- * "Read full bio" opens a modal drawer on the right (3/4 of the window from 768, over a blurred grey scrim) with the photo, Bold 28 name, Medium
- * 17 role, a rule, the full bio and an inert "LinkedIn profile"; below 768 it fills the screen. Escape, Close and a
- * click on the scrim close it and focus returns to the card's link.
+ * "Read full bio" grows that card in place to 2 columns x 2 rows of its grid (on a grid of 2+ columns; it opens toward
+ * the side with room) and the other cards reflow around it with a FLIP glide. The expanded card: photo, Bold name,
+ * role, the full bio, "LinkedIn profile", prev / next through the group and a collapse button. One open at a time;
+ * Escape or collapse closes it and focus returns to the card's link. On one column it simply grows in place.
  *
  * Groups: Bold 24 titles over each group. `sharedRow` lays the first N groups side by side on one 3-column row (the
  * Independent Chair beside the Co-founders); the rest run four across. Untitled groups render without a heading.
@@ -41,52 +41,166 @@ export function LeaderCards({
   showSummary?: boolean;
   className?: string;
 }) {
-  const [open, setOpen] = useState<Leader | null>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
+  /** The open card: its group and index */
+  const [open, setOpen] = useState<{ g: number; i: number } | null>(null);
+  /** Columns of the open card's grid, measured (2 at md, 4 or 5 from lg, 1 on mobile) */
+  const [cols, setCols] = useState(1);
+  const items = useRef(new Map<string, HTMLLIElement>());
+  const lists = useRef(new Map<number, HTMLUListElement>());
+  const snapshot = useRef<{ rects: Map<string, DOMRect>; from: string | null; to: string | null } | null>(null);
+  const focusAfter = useRef<{ key: string; target: "card" | "panel" } | null>(null);
 
-  const openBio = (l: Leader, el: HTMLElement) => {
-    returnFocus.current = el;
-    setOpen(l);
+  const measureCols = (g: number) => {
+    const ul = lists.current.get(g);
+    if (!ul) return 1;
+    return getComputedStyle(ul).gridTemplateColumns.split(" ").filter(Boolean).length;
   };
+
+  /** Records every card's position, then switches the open card (the layout effect plays the glide) */
+  const go = useCallback(
+    (next: { g: number; i: number } | null) => {
+      const rects = new Map<string, DOMRect>();
+      items.current.forEach((el, k) => rects.set(k, el.getBoundingClientRect()));
+      const from = open ? `${open.g}-${open.i}` : null;
+      const to = next ? `${next.g}-${next.i}` : null;
+      snapshot.current = { rects, from, to };
+      if (next) {
+        setCols(measureCols(next.g));
+        focusAfter.current = { key: to!, target: "panel" };
+      } else if (from) {
+        focusAfter.current = { key: from, target: "card" };
+      }
+      setOpen(next);
+    },
+    [open],
+  );
+
+  // Keep the span right when the window crosses a breakpoint
+  useEffect(() => {
+    if (!open) return;
+    const ul = lists.current.get(open.g);
+    if (!ul) return;
+    const ro = new ResizeObserver(() => setCols(measureCols(open.g)));
+    ro.observe(ul);
+    return () => ro.disconnect();
+  }, [open]);
+
+  // FLIP: every card glides from where it was; the opening card is revealed from its old size with a clip
+  useLayoutEffect(() => {
+    const snap = snapshot.current;
+    snapshot.current = null;
+    if (snap) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+      items.current.forEach((el, k) => {
+        const first = snap.rects.get(k);
+        if (!first || reduce) return;
+        const last = el.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        if (k === snap.to) {
+          const r = Math.max(0, last.width - first.width);
+          const b = Math.max(0, last.height - first.height);
+          el.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px)`, clipPath: `inset(0 ${r}px ${b}px 0 round 12px)` },
+              { transform: "none", clipPath: "inset(0 0 0 0 round 12px)" },
+            ],
+            { duration: 560, easing: ease },
+          );
+          el.querySelector("[data-bio-content]")?.animate(
+            [
+              { opacity: 0, transform: "translateY(12px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 380, delay: 200, easing: ease, fill: "backwards" },
+          );
+        } else if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 520, easing: ease });
+        }
+      });
+    }
+    const f = focusAfter.current;
+    focusAfter.current = null;
+    if (f) {
+      const el = items.current.get(f.key);
+      if (f.target === "panel" && el) {
+        el.querySelector<HTMLElement>("[data-bio-heading]")?.focus({ preventScroll: true });
+        // Bring the open card into view if it isn't already
+        const r = el.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight) el.scrollIntoView({ block: "start", behavior: "smooth" });
+      } else el?.querySelector<HTMLElement>("[data-bio-trigger]")?.focus({ preventScroll: true });
+    }
+  }, [open, cols]);
 
   const shared = groups.slice(0, sharedRow);
   const rest = groups.slice(sharedRow);
-  const card = (l: Leader, i: number, label?: string) => (
-    <LeaderCard key={`${l.name}-${i}`} leader={l} showSummary={showSummary} onOpen={openBio} label={label} />
-  );
+
+  const list = (g: LeaderCardGroup, gi: number, className: string) => {
+    const isOpenHere = open?.g === gi;
+    return (
+      <ul
+        role="list"
+        ref={(el) => {
+          if (el) lists.current.set(gi, el);
+          else lists.current.delete(gi);
+        }}
+        className={`grid ${isOpenHere && cols >= 2 ? "grid-flow-row-dense" : ""} ${className}`}
+      >
+        {g.leaders.map((l, i) => {
+          const key = `${gi}-${i}`;
+          const expanded = isOpenHere && open?.i === i;
+          let style: CSSProperties | undefined;
+          if (expanded && cols >= 2) {
+            const col = i % cols;
+            const start = Math.min(col, cols - 2);
+            style = { gridColumn: `${start + 1} / span 2`, gridRow: `${Math.floor(i / cols) + 1} / span 2` };
+          }
+          return (
+            <LeaderCard
+              key={`${l.name}-${i}`}
+              ref={(el) => {
+                if (el) items.current.set(key, el);
+                else items.current.delete(key);
+              }}
+              leader={l}
+              showSummary={showSummary}
+              label={g.cardLabels?.[i]}
+              expanded={expanded}
+              style={style}
+              onOpen={() => go({ g: gi, i })}
+              onClose={() => go(null)}
+              onStep={(d) => go({ g: gi, i: (i + d + g.leaders.length) % g.leaders.length })}
+              count={g.leaders.length}
+            />
+          );
+        })}
+      </ul>
+    );
+  };
 
   return (
     <Section className={`pb-12 md:pb-16 lg:pb-20 ${className || "pt-2"}`} containerClassName="flex flex-col gap-12 lg:gap-14">
       {shared.length > 0 && (
         <div className="flex flex-col gap-12 lg:grid lg:grid-cols-3 lg:gap-6">
-          {shared.map((g) => (
+          {shared.map((g, gi) => (
             <div key={g.title} className="flex flex-col gap-4 lg:gap-5" style={{ gridColumn: `span ${g.leaders.length}` }}>
               {g.title && <h2 className="text-[20px] font-semibold leading-[1.3] text-ink lg:text-[22px]">{g.title}</h2>}
-              <ul role="list" className={`grid gap-6 md:grid-cols-2 lg:gap-6 ${g.leaders.length > 1 ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}>
-                {g.leaders.map((l, i) => card(l, i))}
-              </ul>
+              {list(g, gi, `gap-6 md:grid-cols-2 lg:gap-6 ${g.leaders.length > 1 ? "lg:grid-cols-2" : "lg:grid-cols-1"}`)}
             </div>
           ))}
         </div>
       )}
-      {rest.map((g, gi) => (
-        <div key={g.title ?? gi} className="flex flex-col gap-4 lg:gap-5">
+      {rest.map((g, ri) => (
+        <div key={g.title ?? ri} className="flex flex-col gap-4 lg:gap-5">
           {g.title && <h2 className="text-[20px] font-semibold leading-[1.3] text-ink lg:text-[22px]">{g.title}</h2>}
-          <ul
-            role="list"
-            className={`grid gap-6 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:gap-x-6 lg:gap-y-12 ${g.columns === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}
-          >
-            {g.leaders.map((l, i) => card(l, i, g.cardLabels?.[i]))}
-          </ul>
+          {list(
+            g,
+            sharedRow + ri,
+            `gap-6 md:grid-cols-2 md:gap-x-6 md:gap-y-10 lg:gap-x-6 lg:gap-y-12 ${g.columns === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`,
+          )}
         </div>
       ))}
-      <BioDrawer
-        leader={open}
-        onClose={() => {
-          setOpen(null);
-          returnFocus.current?.focus();
-        }}
-      />
     </Section>
   );
 }
@@ -96,18 +210,111 @@ function titleLines(l: Leader) {
 }
 
 function LeaderCard({
+  ref,
   leader: l,
   showSummary,
-  onOpen,
   label,
+  expanded,
+  style,
+  onOpen,
+  onClose,
+  onStep,
+  count,
 }: {
+  ref: (el: HTMLLIElement | null) => void;
   leader: Leader;
   showSummary: boolean;
-  onOpen: (l: Leader, el: HTMLElement) => void;
   label?: string;
+  expanded: boolean;
+  style?: CSSProperties;
+  onOpen: () => void;
+  onClose: () => void;
+  onStep: (d: 1 | -1) => void;
+  count: number;
 }) {
+  const headingId = `bio-${l.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+  if (expanded) {
+    return (
+      <li
+        ref={ref}
+        style={style}
+        className="relative z-[1] flex scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            onClose();
+          }
+        }}
+      >
+        <section aria-labelledby={headingId} className="flex flex-1 flex-col">
+          {label && (
+            <p className="flex items-center gap-1.5 px-6 pt-5 text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-muted-surface md:px-8">
+              <Icon name="location_on" size={16} />
+              {label}
+            </p>
+          )}
+          {/* The photo takes up whatever height the two grid rows leave, so the card never has a gap under the bio */}
+          <div className="relative flex h-[260px] flex-col md:h-auto md:min-h-[300px] md:flex-1">
+            <div aria-hidden="true" className="flex-1 bg-line" />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Collapse ${l.name}'s bio`}
+              className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-white text-ink shadow-sm transition-transform hover:scale-105"
+            >
+              <Icon name="close_fullscreen" size={22} />
+            </button>
+          </div>
+          <div data-bio-content className="flex flex-col gap-5 p-6 md:p-8 lg:p-9">
+            <div className="flex items-start justify-between gap-6">
+              <div className="flex flex-col gap-1.5">
+                <h3
+                  id={headingId}
+                  data-bio-heading
+                  tabIndex={-1}
+                  className="text-[28px] font-bold leading-[1.15] text-ink outline-none md:text-[32px] lg:text-[36px]"
+                >
+                  {l.name}
+                </h3>
+                <p className="text-[16px] font-medium leading-[1.45] text-muted-surface lg:text-[18px]">
+                  {titleLines(l).map((line, i) => (
+                    <span key={i} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </p>
+              </div>
+              {count > 1 && (
+                <div className="flex shrink-0 gap-2">
+                  {([-1, 1] as const).map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => onStep(d)}
+                      aria-label={d < 0 ? "Previous leader" : "Next leader"}
+                      className="inline-flex size-10 items-center justify-center rounded-control border border-line bg-white text-ink hover:bg-surface"
+                    >
+                      <Icon name={d < 0 ? "chevron_left" : "chevron_right"} size={22} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <p className="max-w-[760px] text-[16px] leading-[1.65] text-ink lg:text-[17px]">{l.bio}</p>
+            <div className="pt-1">
+              <TextLink href={null} variant="external" size={14} iconBefore>
+                LinkedIn profile<span className="sr-only">: {l.name}</span>
+              </TextLink>
+            </div>
+          </div>
+        </section>
+      </li>
+    );
+  }
+
   return (
-    <li className={label ? "flex flex-col" : "flex gap-4 md:flex-col md:gap-0"}>
+    <li ref={ref} style={style} className={label ? "flex flex-col" : "flex gap-4 md:flex-col md:gap-0"}>
       {label && (
         <p className="mb-3 flex items-center gap-1.5 border-b border-line pb-2.5 text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-muted lg:mb-4">
           <Icon name="location_on" size={16} />
@@ -129,8 +336,9 @@ function LeaderCard({
           <div className="pt-2 md:pt-3">
             <button
               type="button"
-              aria-haspopup="dialog"
-              onClick={(e) => onOpen(l, e.currentTarget)}
+              data-bio-trigger
+              aria-expanded={false}
+              onClick={onOpen}
               className={`group inline-flex items-center gap-1.5 text-[14px] font-medium leading-5 text-ink md:text-[15px] ${HIT}`}
             >
               <span className="group-hover:underline group-hover:underline-offset-4">Read full bio</span>
@@ -141,102 +349,5 @@ function LeaderCard({
         </div>
       </div>
     </li>
-  );
-}
-
-/** Drawer motion: slides in from the right with a long ease-out, leaves faster with an ease-in (ms) */
-const DRAWER_OUT_MS = 320;
-
-function BioDrawer({ leader, onClose }: { leader: Leader | null; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  // The leader stays rendered while the drawer slides out, so the content doesn't vanish mid-animation
-  const [shown, setShown] = useState<Leader | null>(leader);
-  if (leader && leader !== shown) setShown(leader);
-  useScrollLock(Boolean(leader));
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (leader) {
-      if (!d.open) d.showModal();
-      // Two frames so the closed styles paint first and the slide-in transition runs
-      let raf2 = 0;
-      const raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => (d.dataset.state = "open"));
-      });
-      return () => {
-        cancelAnimationFrame(raf1);
-        cancelAnimationFrame(raf2);
-      };
-    }
-    if (!d.open) return;
-    d.dataset.state = "closing";
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t = window.setTimeout(() => {
-      d.close();
-      delete d.dataset.state;
-      setShown(null);
-    }, reduce ? 0 : DRAWER_OUT_MS);
-    return () => window.clearTimeout(t);
-  }, [leader]);
-
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="leader-bio-name"
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className={[
-        "group fixed inset-0 m-0 ml-auto h-(--full-h) max-h-none w-full max-w-none bg-white p-0 text-ink md:w-[calc(var(--full-w)*0.75)]",
-        // Slide: off to the right until open; in over 560ms ease-out-quint, out over 320ms ease-in
-        "translate-x-full transition-transform duration-[560ms] ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=open]:translate-x-0 shadow-[4px_0_0_0_#fff]",
-        "data-[state=closing]:duration-[320ms] data-[state=closing]:ease-[cubic-bezier(0.55,0,0.75,0.2)]",
-        // Scrim: grey with a blur on the page behind, fading with the drawer
-        "backdrop:bg-[#111827]/45 backdrop:backdrop-blur-[6px] backdrop:opacity-0 backdrop:transition-opacity backdrop:duration-[400ms] backdrop:ease-out data-[state=open]:backdrop:opacity-100 data-[state=closing]:backdrop:duration-[320ms]",
-        "motion-reduce:transition-none motion-reduce:backdrop:transition-none",
-      ].join(" ")}
-    >
-      {shown && (
-        <div className="flex min-h-full flex-col opacity-0 transition-opacity duration-300 ease-out group-data-[state=open]:opacity-100 group-data-[state=open]:delay-150 motion-reduce:transition-none px-6 pb-10 pt-4 md:px-12 md:pt-8 lg:px-16! lg:pb-14! lg:pt-10!">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="inline-flex size-10 lg:size-11! items-center justify-center rounded-control border border-line bg-white text-ink hover:bg-surface"
-            >
-              <Icon name="close" size={22} />
-            </button>
-          </div>
-          <div className="mt-6 flex flex-col gap-4 md:mt-5 md:flex-row md:items-center md:gap-6 lg:mt-8! lg:gap-8!">
-            <div aria-hidden="true" className="h-[140px] w-[120px] lg:h-[210px]! lg:w-[180px]! shrink-0 rounded-control bg-line" />
-            <div className="flex flex-col gap-1 lg:gap-2!">
-              <h2 id="leader-bio-name" className="text-[28px] font-bold leading-[1.2] text-ink lg:text-[36px]!">
-                {shown.name}
-              </h2>
-              <p className="text-[17px] font-medium leading-[1.45] text-muted lg:text-[20px]!">
-                {titleLines(shown).map((line, i) => (
-                  <span key={i} className="block">
-                    {line}
-                  </span>
-                ))}
-              </p>
-            </div>
-          </div>
-          <hr className="my-6 border-line lg:my-8!" />
-          <p className="text-[16px] leading-[1.6] text-ink md:max-w-[680px] lg:max-w-[760px]! lg:text-[18px]!">{shown.bio}</p>
-          <div className="pt-6 lg:pt-8! lg:[&_a]:text-[16px]!">
-            <TextLink href={null} variant="external" size={14} iconBefore>
-              LinkedIn profile<span className="sr-only">: {shown.name}</span>
-            </TextLink>
-          </div>
-        </div>
-      )}
-    </dialog>
   );
 }
