@@ -3,7 +3,8 @@
  * mobile 2261:623, sticky bar 2261:823). Verbatim from the desktop frame; the drawn ticks are the default state.
  */
 
-export type MarketId = "anz" | "india" | "indonesia" | "japan" | "malaysia" | "saudi" | "singapore" | "korea" | "thailand" | "vietnam";
+/** The markets going live; the rest (Malaysia, Saudi Arabia, South Korea, Thailand, Vietnam) join later */
+export type MarketId = "anz" | "india" | "indonesia" | "japan" | "singapore";
 export type LocalTopicId = "spaceReport" | "industrial" | "dataCentre" | "news" | "investor" | "agent";
 export type GroupTopicId = "industrialReport" | "news" | "investor" | "dcReport" | "dcNews";
 
@@ -16,6 +17,10 @@ export const PREF_INTRO = {
   email: "name@company.com",
 };
 
+/**
+ * Communication preference (Email / Mobile / Both). Not at go-live: the box keeps only the email address.
+ * Kept for a later phase (India won't pursue mobile until H2 2027); /preferences?comms=full shows it.
+ */
 export const PREF_CHANNEL = {
   heading: "COMMUNICATION PREFERENCE",
   options: [
@@ -32,7 +37,7 @@ export type ChannelId = (typeof PREF_CHANNEL.options)[number]["id"];
 
 export const PREF_SELECT_HEADING = {
   title: "Select what you’d like to see from ESR",
-  body: "Your market is shown first, then ESR Group. Add other markets below.",
+  body: "ESR Group first, then each market. Expand a market to choose topics.",
 };
 
 export const PREF_LOCAL_EYEBROW = "YOUR LOCAL MARKET";
@@ -60,22 +65,20 @@ export const GROUP_TOPICS: PrefTopic<GroupTopicId>[] = [
   { id: "dcNews", label: "Data centre news and announcements", description: "Not available at go-live." },
 ];
 
-/** Every market in the preference centre, alphabetical after the drawn local market */
+/** The markets live at launch, alphabetical, listed under ESR Group */
 export const PREF_MARKETS: { id: MarketId; name: string }[] = [
   { id: "anz", name: "Australia & New Zealand" },
   { id: "india", name: "India" },
   { id: "indonesia", name: "Indonesia" },
   { id: "japan", name: "Japan" },
-  { id: "malaysia", name: "Malaysia" },
-  { id: "saudi", name: "Saudi Arabia" },
   { id: "singapore", name: "Singapore" },
-  { id: "korea", name: "South Korea" },
-  { id: "thailand", name: "Thailand" },
-  { id: "vietnam", name: "Vietnam" },
 ];
 
+/** Topics for a market: Australia & New Zealand also runs the agent recognition program */
+export const marketTopics = (m: MarketId) => (m === "anz" ? LOCAL_TOPICS : OTHER_MARKET_TOPICS);
+
 export const PREF_OTHER_MARKETS = {
-  eyebrow: "OTHER MARKETS",
+  eyebrow: "LOCAL MARKETS",
   title: "We operate across Oceania and Asia. Choose which markets you’re interested in hearing from.",
   hint: "Listed alphabetically. Expand a market to choose topics.",
   /** Mobile (2261:623) */

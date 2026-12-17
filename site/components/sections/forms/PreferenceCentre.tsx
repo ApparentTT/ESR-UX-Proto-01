@@ -11,20 +11,18 @@ import { EMAIL_INVALID } from "./formPresets";
 import { loadPrefs, savePrefs } from "./preferenceStore";
 import {
   GROUP_TOPICS,
-  LOCAL_TOPICS,
   OPT_INTO_ALL,
-  OTHER_MARKET_TOPICS,
   PREF_ACTIONS as ACT,
   PREF_CHANNEL as CH,
   PREF_FOOTER,
   PREF_GROUP,
   PREF_INTRO as INTRO,
-  PREF_LOCAL_EYEBROW,
   PREF_MARKETS,
   PREF_OTHER_MARKETS as OTHER,
   PREF_SELECT_HEADING,
   PREF_UNSUBSCRIBE,
   defaultPrefs,
+  marketTopics,
   type ChannelId,
   type GroupTopicId,
   type LocalTopicId,
@@ -158,15 +156,17 @@ function TopicCard<T extends string>({
   );
 }
 
-/** A market row in "Other markets": tick for all its comms, expand to choose topics */
+/** A market row under "Local markets": tick for all its comms, expand to choose topics */
 function MarketRow({
   name,
+  topics,
   selected,
   open,
   onToggle,
   onChange,
 }: {
   name: string;
+  topics: PrefTopic<LocalTopicId>[];
   selected: LocalTopicId[];
   open: boolean;
   onToggle: () => void;
@@ -174,7 +174,6 @@ function MarketRow({
 }) {
   const id = useId();
   const panelId = `${id}-topics`;
-  const topics = OTHER_MARKET_TOPICS;
   const count = topics.filter((t) => selected.includes(t.id)).length;
   const all = count === topics.length;
   const setAll = (v: boolean) => onChange(v ? topics.map((t) => t.id) : []);
@@ -227,21 +226,66 @@ function MarketRow({
 }
 
 /**
+ * Email / Mobile / Both. Not at go-live (India won't pursue mobile until H2 2027): kept for a later phase and shown
+ * only with /preferences?comms=full.
+ */
+function ChannelChoice({ channel, onChange }: { channel: ChannelId; onChange: (c: ChannelId) => void }) {
+  return (
+    <>
+      <p aria-hidden="true" className={EYEBROW}>
+        {CH.heading}
+      </p>
+      <div role="radiogroup" aria-label="Communication preference" className="grid gap-3 md:grid-cols-3 md:gap-4">
+        {CH.options.map((o) => {
+          const on = channel === o.id;
+          return (
+            <label
+              key={o.id}
+              className={`relative flex cursor-pointer items-center gap-3 rounded-control border px-[18px] py-4 ${
+                on ? "border-ink bg-surface shadow-[inset_0_0_0_0.5px_var(--color-ink)]" : "border-[#d1d5db] bg-white hover:border-[#9ca3af]"
+              }`}
+            >
+              <input
+                type="radio"
+                name="channel"
+                value={o.id}
+                checked={on}
+                onChange={() => onChange(o.id as ChannelId)}
+                className="peer sr-only"
+              />
+              <span className={`inline-flex rounded-full ${FOCUS_RING}`}>
+                <Icon name={on ? "radio_button_checked" : "radio_button_unchecked"} size={22} className={on ? "text-ink" : "text-muted"} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-medium leading-[1.2] text-ink">{o.label}</span>
+                <span className="text-[12px] leading-[1.25] text-muted">{o.description}</span>
+              </span>
+              <Icon name={o.icon} size={22} className="text-muted" />
+            </label>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/**
  * The Preference centre (Figma Forms page 2261:402: desktop 2261:404, mobile 2261:623), a standalone page
- * with the drawn logo-only header and slim footer. Communication preference (Email / Mobile / Both; the mobile
- * number shows, and is required, for Mobile or Both), the local market card, ESR Group, other markets (expand to
- * choose topics), unsubscribe from all, and Save preferences. Starts on the drawn state, plus anything signed
+ * with the drawn logo-only header and slim footer. The details box (email address only at go-live; `fullComms`,
+ * /preferences?comms=full, brings back the later-phase Email / Mobile / Both choice with the mobile number), then
+ * ESR Group, then the live markets alphabetically (expand to choose topics; the visitor's market starts open),
+ * unsubscribe from all, and Save preferences. Starts on the drawn state, plus anything signed
  * up for in this browser; Save validates, shows "Saving", then keeps the choices in this browser and updates
  * "Last updated". On mobile, a sticky "Unsaved changes" bar (2261:823) appears while the main Save is out of view.
  */
-export function PreferenceCentre({ localMarket = "anz" }: { localMarket?: MarketId }) {
+export function PreferenceCentre({ localMarket = "anz", fullComms = false }: { localMarket?: MarketId; fullComms?: boolean }) {
   const [state, setState] = useState<PrefState>(defaultPrefs);
   const [baseline, setBaseline] = useState(() => JSON.stringify(defaultPrefs()));
   const [lastUpdated, setLastUpdated] = useState<string>(ACT.drawnDate);
   const [savedNote, setSavedNote] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; mobile?: string }>({});
   const [attempted, setAttempted] = useState(false);
-  const [open, setOpen] = useState<MarketId[]>(localMarket === "japan" ? [] : ["japan"]);
+  const [open, setOpen] = useState<MarketId[]>([localMarket]);
   const [saveInView, setSaveInView] = useState(true);
   const { status, send, reset } = useEnquiryStatus();
   const saving = status === "sending";
@@ -268,13 +312,13 @@ export function PreferenceCentre({ localMarket = "anz" }: { localMarket?: Market
   }, []);
 
   const dirty = JSON.stringify(state) !== baseline;
-  const showMobile = state.channel !== "email";
+  const showMobile = fullComms && state.channel !== "email";
 
   const validate = (s: PrefState) => {
     const e: { email?: string; mobile?: string } = {};
     if (!s.email.trim()) e.email = "Enter your email address";
     else if (!EMAIL_RE.test(s.email.trim())) e.email = EMAIL_INVALID;
-    if (s.channel !== "email" && !s.mobile.trim()) e.mobile = "Enter your mobile number";
+    if (fullComms && s.channel !== "email" && !s.mobile.trim()) e.mobile = "Enter your mobile number";
     return e;
   };
 
@@ -308,13 +352,13 @@ export function PreferenceCentre({ localMarket = "anz" }: { localMarket?: Market
     send();
   };
 
-  const others = PREF_MARKETS.filter((m) => m.id !== localMarket);
-  const allOtherTopics = OTHER_MARKET_TOPICS.map((t) => t.id);
-  const othersAll = others.every((m) => allOtherTopics.every((t) => state.markets[m.id].includes(t)));
-  const othersSome = others.some((m) => state.markets[m.id].length > 0);
+  const ticked = (m: MarketId) => state.markets[m] ?? [];
+  const othersAll = PREF_MARKETS.every((m) => marketTopics(m.id).every((t) => ticked(m.id).includes(t.id)));
+  const othersSome = PREF_MARKETS.some((m) => ticked(m.id).length > 0);
   const setAllOthers = (v: boolean) =>
-    update({ markets: { ...state.markets, ...Object.fromEntries(others.map((m) => [m.id, v ? allOtherTopics : []])) } });
-  const localName = PREF_MARKETS.find((m) => m.id === localMarket)?.name ?? "";
+    update({
+      markets: { ...state.markets, ...Object.fromEntries(PREF_MARKETS.map((m) => [m.id, v ? marketTopics(m.id).map((t) => t.id) : []])) },
+    });
   const home = localMarket === "japan" ? "/jp" : "/";
 
   return (
@@ -349,40 +393,8 @@ export function PreferenceCentre({ localMarket = "anz" }: { localMarket?: Market
 
           {/* Communication preference */}
           <fieldset className={`${CARD} m-0 flex min-w-0 flex-col gap-5`}>
-            <legend className="sr-only">Communication preference</legend>
-            <p aria-hidden="true" className={EYEBROW}>
-              {CH.heading}
-            </p>
-            <div role="radiogroup" aria-label="Communication preference" className="grid gap-3 md:grid-cols-3 md:gap-4">
-              {CH.options.map((o) => {
-                const on = state.channel === o.id;
-                return (
-                  <label
-                    key={o.id}
-                    className={`relative flex cursor-pointer items-center gap-3 rounded-control border px-[18px] py-4 ${
-                      on ? "border-ink bg-surface shadow-[inset_0_0_0_0.5px_var(--color-ink)]" : "border-[#d1d5db] bg-white hover:border-[#9ca3af]"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="channel"
-                      value={o.id}
-                      checked={on}
-                      onChange={() => update({ channel: o.id as ChannelId })}
-                      className="peer sr-only"
-                    />
-                    <span className={`inline-flex rounded-full ${FOCUS_RING}`}>
-                      <Icon name={on ? "radio_button_checked" : "radio_button_unchecked"} size={22} className={on ? "text-ink" : "text-muted"} />
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-[15px] font-medium leading-[1.2] text-ink">{o.label}</span>
-                      <span className="text-[12px] leading-[1.25] text-muted">{o.description}</span>
-                    </span>
-                    <Icon name={o.icon} size={22} className="text-muted" />
-                  </label>
-                );
-              })}
-            </div>
+            <legend className="sr-only">{fullComms ? "Communication preference" : CH.emailLabel}</legend>
+            {fullComms && <ChannelChoice channel={state.channel} onChange={(channel) => update({ channel })} />}
             <div className="grid gap-4 md:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={ids.email} className={`text-[13px] font-medium leading-[1.25] ${errors.email ? "text-error" : "text-ink"}`}>
@@ -435,13 +447,6 @@ export function PreferenceCentre({ localMarket = "anz" }: { localMarket?: Market
               <p className="text-[15px] leading-[1.25] text-muted">{PREF_SELECT_HEADING.body}</p>
             </div>
 
-            <TopicCard<LocalTopicId>
-              eyebrow={PREF_LOCAL_EYEBROW}
-              title={localName}
-              topics={LOCAL_TOPICS}
-              selected={state.markets[localMarket]}
-              onChange={(t) => setMarket(localMarket, t)}
-            />
             <TopicCard<GroupTopicId>
               eyebrow={PREF_GROUP.eyebrow}
               title={PREF_GROUP.title}
@@ -460,11 +465,12 @@ export function PreferenceCentre({ localMarket = "anz" }: { localMarket?: Market
                 <p className="text-[13px] leading-[1.25] text-muted md:hidden">{OTHER.hintMobile}</p>
               </div>
               <ul>
-                {others.map((m) => (
+                {PREF_MARKETS.map((m) => (
                   <MarketRow
                     key={m.id}
                     name={m.name}
-                    selected={state.markets[m.id]}
+                    topics={marketTopics(m.id)}
+                    selected={ticked(m.id)}
                     open={open.includes(m.id)}
                     onToggle={() => setOpen((o) => (o.includes(m.id) ? o.filter((x) => x !== m.id) : [...o, m.id]))}
                     onChange={(t) => setMarket(m.id, t)}
